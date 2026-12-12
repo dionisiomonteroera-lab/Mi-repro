@@ -24,6 +24,7 @@ export function useSpotifyOAuth({
 
   const popupRef = useRef<Window | null>(null);
   const pollTimerRef = useRef<number | null>(null);
+  const receivedOutcomeRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (initialRedirectUri) {
@@ -44,6 +45,7 @@ export function useSpotifyOAuth({
       if (!popupRef.current || event.source !== popupRef.current) return;
 
       if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+        receivedOutcomeRef.current = true;
         stopPolling();
         popupRef.current = null;
         setConnecting(false);
@@ -52,6 +54,7 @@ export function useSpotifyOAuth({
         setFallbackUrl(null);
         onSuccess();
       } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+        receivedOutcomeRef.current = true;
         stopPolling();
         popupRef.current = null;
         setConnecting(false);
@@ -71,6 +74,9 @@ export function useSpotifyOAuth({
     setNeedsSetup(false);
     setFallbackUrl(null);
     setConnecting(true);
+    receivedOutcomeRef.current = false;
+
+    const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
 
     // Open popup synchronously on click so Brave / Safari do not block it after await
     const popup = window.open('', 'spotify_oauth_popup', 'width=600,height=720');
@@ -111,15 +117,21 @@ export function useSpotifyOAuth({
         }
         setError(
           data.error ||
-            `Authentication endpoint returned HTTP ${response.status}. Check Vercel environment variables and deployment logs.`
+            `Authentication endpoint returned HTTP ${response.status}. Check environment variables (SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET) and deployment logs.`
         );
         return;
       }
 
       if (!popup || popup.closed) {
         setConnecting(false);
-        setFallbackUrl(data.url);
-        setError('Popup was blocked by your browser. Allow popups or use the direct Spotify link below.');
+        if (!isInIframe) {
+          setFallbackUrl(data.url);
+        }
+        setError(
+          isInIframe
+            ? 'Popup was blocked by your browser. Allow popups for this site or open the standalone app URL in a new tab.'
+            : 'Popup was blocked by your browser. Allow popups or use the direct Spotify link below.'
+        );
         return;
       }
 
@@ -127,25 +139,37 @@ export function useSpotifyOAuth({
       popupRef.current = popup;
       stopPolling();
 
+      const authUrl = data.url;
       pollTimerRef.current = window.setInterval(async () => {
         if (!popup.closed) return;
         stopPolling();
         popupRef.current = null;
         setConnecting(false);
 
+        if (receivedOutcomeRef.current) return;
+
         try {
           const statusRes = await fetch('/api/auth/status', { credentials: 'include' });
           if (statusRes.ok) {
-            const status = (await statusRes.json()) as { connected?: boolean };
+            const status = (await statusRes.json()) as { connected?: boolean; apiError?: string };
             if (status.connected) {
               setError(null);
               setNeedsSetup(false);
               setFallbackUrl(null);
               onSuccess();
+              return;
             }
           }
+          if (!isInIframe) {
+            setFallbackUrl(authUrl);
+          }
+          setError(
+            isInIframe
+              ? 'Spotify sign-in did not complete inside the preview frame. If using Brave or strict cookie blocking, allow third-party cookies for this preview or open the app in its own tab, and verify the Redirect URI below.'
+              : 'Spotify sign-in closed before completing. Check that the Redirect URI below matches your Spotify Developer Dashboard (and that your email is in User Management if in Development Mode), or try the direct login link below.'
+          );
         } catch {
-          // Ignore transient status errors on manual close
+          setError('Could not verify Spotify login status after closing the popup.');
         }
       }, 500);
     } catch {

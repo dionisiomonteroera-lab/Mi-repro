@@ -4,6 +4,7 @@ import { useSpotifyOAuth } from '../lib/oauthOrigin';
 interface ConnectOnboardingViewProps {
   spotifyConfigured?: boolean;
   initialRedirectUri?: string;
+  serverError?: string | null;
   onSpotifyConnected: () => void;
   onContinueDemo: () => void;
 }
@@ -11,6 +12,7 @@ interface ConnectOnboardingViewProps {
 export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
   spotifyConfigured,
   initialRedirectUri,
+  serverError,
   onSpotifyConnected,
   onContinueDemo,
 }) => {
@@ -18,7 +20,6 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
   const {
     connecting,
     error,
-    needsSetup,
     fallbackUrl,
     redirectUri,
     startOAuth,
@@ -26,6 +27,8 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
     onSuccess: onSpotifyConnected,
     initialRedirectUri,
   });
+
+  const displayError = error || serverError || null;
 
   const handleCopyUri = async () => {
     try {
@@ -155,40 +158,38 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
             </div>
           </div>
 
-          {(error || spotifyConfigured === false) && (
+          {(displayError || spotifyConfigured === false) && (
             <div
               role="alert"
               className="rounded-md bg-surface-container-high border border-outline-variant p-3 flex flex-col gap-2"
             >
               <div className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-title-lg text-error shrink-0" aria-hidden="true">
-                  {error ? 'error' : 'info'}
+                  {displayError ? 'error' : 'info'}
                 </span>
                 <p className="font-body text-body-sm text-on-surface">
-                  {error ||
-                    'Configure SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in your environment variables to connect a live Spotify account.'}
+                  {displayError ||
+                    'Configure SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in your environment variables (AI Studio Secrets or Vercel Environment Variables) to connect a live Spotify account.'}
                 </p>
               </div>
 
-              {(needsSetup || spotifyConfigured === false) && (
-                <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
-                  <span className="font-label text-label-sm text-secondary">
-                    Spotify Redirect URI:
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 min-w-0 font-mono text-mono-sm text-on-surface bg-surface px-2 py-1 rounded-sm border border-outline-variant truncate">
-                      {redirectUri}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={handleCopyUri}
-                      className="px-2.5 py-1 rounded-sm bg-oxford-blue text-on-oxford-blue font-label text-label-sm shrink-0 cursor-pointer"
-                    >
-                      {copied ? 'Copied' : 'Copy'}
-                    </button>
-                  </div>
+              <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
+                <span className="font-label text-label-sm text-secondary">
+                  Exact Redirect URI for Spotify Developer Dashboard:
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 min-w-0 font-mono text-mono-sm text-on-surface bg-surface px-2 py-1 rounded-sm border border-outline-variant truncate">
+                    {redirectUri}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyUri}
+                    className="px-2.5 py-1 rounded-sm bg-oxford-blue text-on-oxford-blue font-label text-label-sm shrink-0 cursor-pointer"
+                  >
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
                 </div>
-              )}
+              </div>
 
               {fallbackUrl && (
                 <a

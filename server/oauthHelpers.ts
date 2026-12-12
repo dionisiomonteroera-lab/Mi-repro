@@ -51,31 +51,42 @@ function isValidHostname(host: string): boolean {
   return /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(host);
 }
 
+function normalizeOriginUrl(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === 'MY_APP_URL') return null;
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function getAppUrl(req?: Request): string {
-  const configured = process.env['APP_URL']?.trim();
-  if (configured && configured !== 'MY_APP_URL') {
-    return configured.replace(/\/+$/, '');
+  const configured = process.env['APP_URL'] ? normalizeOriginUrl(process.env['APP_URL']) : null;
+  if (configured) {
+    return configured;
   }
 
   if (process.env['VERCEL']) {
     const forwardedHost = req?.headers['x-forwarded-host'];
-    const rawHost = Array.isArray(forwardedHost)
-      ? forwardedHost[0]
-      : forwardedHost || req?.headers.host;
+    const rawForwarded = Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost;
+    const candidateHost = (rawForwarded || req?.headers.host || '').split(',')[0].trim();
 
-    if (rawHost && isValidHostname(rawHost)) {
+    if (candidateHost && isValidHostname(candidateHost)) {
       const protoHeader = req?.headers['x-forwarded-proto'];
-      const proto = Array.isArray(protoHeader)
-        ? protoHeader[0]
-        : protoHeader || 'https';
-      const safeProto = proto === 'http' ? 'http' : 'https';
-      return `${safeProto}://${rawHost}`;
+      const rawProto = (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader || 'https')
+        .split(',')[0]
+        .trim();
+      const safeProto = rawProto === 'http' ? 'http' : 'https';
+      return `${safeProto}://${candidateHost}`;
     }
 
     const vercelHost =
       process.env['VERCEL_PROJECT_PRODUCTION_URL'] || process.env['VERCEL_URL'];
     if (vercelHost) {
-      return `https://${vercelHost.replace(/\/+$/, '')}`;
+      const normalized = normalizeOriginUrl(vercelHost);
+      if (normalized) return normalized;
     }
   }
 
@@ -83,7 +94,7 @@ export function getAppUrl(req?: Request): string {
 }
 
 export function getExpectedOrigin(req?: Request): string {
-  return new URL(getAppUrl(req)).origin;
+  return normalizeOriginUrl(getAppUrl(req)) || 'http://localhost:3000';
 }
 
 export function isAllowedRequestOrigin(

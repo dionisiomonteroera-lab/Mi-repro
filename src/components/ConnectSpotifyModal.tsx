@@ -29,7 +29,6 @@ export const ConnectSpotifyModal: React.FC<ConnectSpotifyModalProps> = ({
   const {
     connecting,
     error,
-    needsSetup,
     fallbackUrl,
     redirectUri,
     startOAuth,
@@ -143,25 +142,23 @@ export const ConnectSpotifyModal: React.FC<ConnectSpotifyModalProps> = ({
             </span>
             <p className="font-body text-body-sm text-on-surface">{error}</p>
           </div>
-          {needsSetup && (
-            <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
-              <span className="font-label text-label-sm text-secondary">
-                Redirect URI for Spotify Developer Dashboard:
-              </span>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 font-mono text-mono-sm text-on-surface bg-surface px-2 py-1 rounded-sm border border-outline-variant truncate">
-                  {redirectUri}
-                </code>
-                <button
-                  type="button"
-                  onClick={handleCopyUri}
-                  className="px-2.5 py-1 rounded-sm bg-oxford-blue text-on-oxford-blue font-label text-label-sm shrink-0 cursor-pointer"
-                >
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
-              </div>
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
+            <span className="font-label text-label-sm text-secondary">
+              Redirect URI for Spotify Developer Dashboard:
+            </span>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 min-w-0 font-mono text-mono-sm text-on-surface bg-surface px-2 py-1 rounded-sm border border-outline-variant truncate">
+                {redirectUri}
+              </code>
+              <button
+                type="button"
+                onClick={handleCopyUri}
+                className="px-2.5 py-1 rounded-sm bg-oxford-blue text-on-oxford-blue font-label text-label-sm shrink-0 cursor-pointer"
+              >
+                {copied ? 'Copied' : 'Copy'}
+              </button>
             </div>
-          )}
+          </div>
           {fallbackUrl && (
             <a
               href={fallbackUrl}

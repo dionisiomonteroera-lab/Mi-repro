@@ -62,6 +62,7 @@ export default function App() {
   const [spotifyCurrentTrack, setSpotifyCurrentTrack] = useState<Track | null>(null);
   const [spotifyConfigured, setSpotifyConfigured] = useState<boolean | undefined>(undefined);
   const [spotifyRedirectUri, setSpotifyRedirectUri] = useState<string | undefined>(undefined);
+  const [authServerError, setAuthServerError] = useState<string | null>(null);
   const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
 
   const [activeNav, setActiveNav] = useState<NavSection>('now-playing');
@@ -186,7 +187,13 @@ export default function App() {
   const checkAuthStatus = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/status', { credentials: 'include' });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setAuthServerError(
+          `Auth server returned HTTP ${res.status}. Verify serverless API deployment and environment variables.`
+        );
+        return;
+      }
+      setAuthServerError(null);
       const status = (await res.json()) as {
         connected: boolean;
         configured?: boolean;
@@ -210,7 +217,7 @@ export default function App() {
         await loadSpotifyOverview();
       }
     } catch {
-      // Stay in current mode if server check fails
+      setAuthServerError('Unable to reach /api/auth/status.');
     }
   }, [loadSpotifyOverview]);
 
@@ -660,6 +667,7 @@ export default function App() {
       <ConnectOnboardingView
         spotifyConfigured={spotifyConfigured}
         initialRedirectUri={spotifyRedirectUri}
+        serverError={authServerError}
         onSpotifyConnected={handleSpotifyConnected}
         onContinueDemo={handleContinueDemo}
       />

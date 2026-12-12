@@ -39,7 +39,7 @@ const STATE_COOKIE_BASE = {
   httpOnly: true,
   secure: true,
   sameSite: 'none' as const,
-  path: '/auth/callback',
+  path: '/',
 };
 
 function getSpotifyCredentials(): { clientId: string; clientSecret: string } | null {
@@ -192,6 +192,7 @@ export function createApp(): express.Express {
 
     res.json({
       configured: true,
+      redirectUri,
       url: `${SPOTIFY_AUTHORIZE_URL}?${params.toString()}`,
     });
   });
@@ -206,10 +207,17 @@ export function createApp(): express.Express {
     res.clearCookie(STATE_COOKIE_NAME, STATE_COOKIE_BASE);
 
     if (error || !code || !consumeOAuthState(state, stateNonce)) {
+      const reason = error
+        ? `Spotify error: ${error}`
+        : !code
+        ? 'Missing authorization code from Spotify'
+        : !stateNonce
+        ? 'Missing OAuth state cookie (if using Brave inside an iframe, allow third-party cookies or open the app in a dedicated tab)'
+        : 'Invalid or expired OAuth state';
       res
         .status(400)
         .type('html')
-        .send(renderOAuthCallbackHtml(false, error || 'Invalid OAuth state'));
+        .send(renderOAuthCallbackHtml(false, reason));
       return;
     }
 
