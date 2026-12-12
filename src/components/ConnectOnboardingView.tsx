@@ -104,15 +104,15 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
       </aside>
 
       {/* Main Central Stage with Onboarding Card */}
-      <main className="flex-1 flex items-center justify-center p-4 md:p-8 bg-surface overflow-y-auto">
+      <main className="flex-1 flex items-center justify-center p-4 md:p-6 bg-surface overflow-y-auto">
         <section
           aria-labelledby="onboarding-title"
           aria-describedby="onboarding-desc"
-          className="rounded-md bg-surface-container border border-outline-variant p-6 sm:p-8 max-w-md w-full flex flex-col gap-6 my-auto"
+          className="rounded-md bg-surface-container border border-outline-variant p-5 sm:p-6 max-w-md w-full flex flex-col gap-4 my-auto"
           style={{ boxShadow: '0 28px 64px -16px rgba(0, 0, 0, 0.85)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
                 podcasts
               </span>
@@ -131,7 +131,7 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
             Sign in with your Spotify account to stream playback metadata, switch active listening devices, and manage your queue.
           </p>
 
-          <div className="flex flex-col gap-3 py-4 border-y border-outline-variant">
+          <div className="flex flex-col gap-2.5 py-3 border-y border-outline-variant">
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-title-lg text-success shrink-0" aria-hidden="true">
                 check_circle
@@ -202,12 +202,12 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <button
               type="button"
               onClick={startOAuth}
               disabled={connecting}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 disabled:opacity-60 transition-colors transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 disabled:opacity-60 transition-colors transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
             >
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                 login
