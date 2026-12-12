@@ -17,6 +17,7 @@ const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 
 const SPOTIFY_SCOPES = [
+  'streaming',
   'user-read-private',
   'user-read-email',
   'user-read-playback-state',
@@ -143,6 +144,7 @@ function mapSpotifyTrack(item: Record<string, unknown>, playlistId = 'spotify-li
   return {
     id: String(item['id'] || ''),
     uri: String(item['uri'] || ''),
+    previewUrl: typeof item['preview_url'] === 'string' ? item['preview_url'] : undefined,
     title: String(item['name'] || 'Untitled Track'),
     artist: artists.map((a) => a.name).join(', ') || 'Unknown Artist',
     album: String(album['name'] || ''),
@@ -337,6 +339,21 @@ export function createApp(): express.Express {
     }
     res.clearCookie(SESSION_COOKIE_NAME, BASE_COOKIE_OPTIONS);
     res.json({ ok: true });
+  });
+
+  // 4b. Provide short-lived access token to same-origin Spotify Web Playback SDK (Premium browser audio)
+  app.post('/api/spotify/sdk-token', async (req, res) => {
+    if (!isAllowedRequestOrigin(req.headers.origin, req)) {
+      res.status(403).json({ error: 'Forbidden origin' });
+      return;
+    }
+    const token = await getValidAccessToken(req, res);
+    if (!token) {
+      res.status(401).json({ error: 'Not authenticated with Spotify' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ accessToken: token });
   });
 
   // 5. Spotify Web API proxy routes

@@ -13,6 +13,7 @@ export type SoundMood = 'ambient' | 'vinyl' | 'bass' | 'nordic' | 'soul';
 export interface Track {
   id: string;
   uri?: string;
+  previewUrl?: string;
   title: string;
   artist: string;
   album: string;

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { vesperaAudio } from './audio/vesperaSynth';
+import { useSpotifyWebPlayback } from './hooks/useSpotifyWebPlayback';
 import { BottomUtilityBar } from './components/BottomUtilityBar';
 import { ConnectOnboardingView } from './components/ConnectOnboardingView';
 import { ConnectSpotifyModal } from './components/ConnectSpotifyModal';
@@ -104,6 +105,8 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [loadingPlaylistIds, setLoadingPlaylistIds] = useState<Record<string, boolean>>({});
   const [playlistErrors, setPlaylistErrors] = useState<Record<string, string>>({});
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState<boolean>(false);
 
   const loadPlaylistTracks = useCallback(async (playlistId: string): Promise<Track[] | null> => {
     setLoadingPlaylistIds((prev) => ({ ...prev, [playlistId]: true }));
@@ -312,11 +315,75 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [authMode, refreshSpotifyPlayback]);
 
+  const handleSdkReady = useCallback((deviceId: string) => {
+    setSelectedDevice((prev) => prev || deviceId);
+    setSpotifyNotice((prev) =>
+      prev && /no active spotify device/i.test(prev) ? null : prev
+    );
+  }, []);
+
+  const handleSdkStateChange = useCallback(
+    (state: {
+      isPlaying: boolean;
+      progressSec: number;
+      shuffle: boolean;
+      repeat: RepeatMode;
+      track: Track | null;
+    }) => {
+      setIsPlaying(state.isPlaying);
+      setCurrentSec(state.progressSec);
+      setIsShuffle(state.shuffle);
+      setRepeatMode(state.repeat);
+      if (state.track) {
+        setSpotifyCurrentTrack(state.track);
+        setCurrentTrackId(state.track.id);
+      }
+    },
+    []
+  );
+
+  const sdkEnabled =
+    authMode === 'connected' && (!spotifyUser || spotifyUser.product === 'premium');
+
+  const {
+    playerRef: sdkPlayerRef,
+    sdkDeviceId,
+    sdkReady,
+    sdkNeedsReconnect,
+    sdkError,
+    activateElement: activateSdkElement,
+    setSdkVolume,
+  } = useSpotifyWebPlayback({
+    enabled: sdkEnabled,
+    initialVolume: volume,
+    onReady: handleSdkReady,
+    onStateChange: handleSdkStateChange,
+  });
+
+  useEffect(() => {
+    if (sdkError && authMode === 'connected') {
+      setSpotifyNotice(sdkError);
+    }
+  }, [sdkError, authMode]);
+
   const activePlaylistsList =
     authMode === 'connected' && spotifyPlaylists.length > 0 ? spotifyPlaylists : PLAYLISTS;
 
-  const activeDevicesList =
-    authMode === 'connected' ? spotifyDevices : PLAYBACK_DEVICES;
+  const activeDevicesList = useMemo(() => {
+    if (authMode !== 'connected') return PLAYBACK_DEVICES;
+    if (sdkDeviceId && !spotifyDevices.some((d) => d.id === sdkDeviceId)) {
+      return [
+        {
+          id: sdkDeviceId,
+          label: 'Vespera Audio (This Browser)',
+          isActive: selectedDevice === sdkDeviceId || spotifyDevices.length === 0,
+          volumePercent: volume,
+        },
+        ...spotifyDevices,
+      ];
+    }
+    return spotifyDevices;
+  }, [authMode, sdkDeviceId, spotifyDevices, selectedDevice, volume]);
 
   const allLibraryTracks = useMemo(() => {
     if (authMode !== 'connected') return ALL_TRACKS;
@@ -367,10 +434,22 @@ export default function App() {
     }
   }, [authMode, likedTrackIds]);
 
+  const stopPreviewAudio = useCallback(() => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.src = '';
+    }
+    setIsPreviewPlaying(false);
+  }, []);
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.volume, String(volume));
     vesperaAudio.setVolume(volume, isMuted);
-  }, [volume, isMuted]);
+    setSdkVolume(isMuted ? 0 : volume);
+    if (previewAudioRef.current) {
+      previewAudioRef.current.volume = isMuted ? 0 : Math.max(0, Math.min(1, volume / 100));
+    }
+  }, [volume, isMuted, setSdkVolume]);
 
   useEffect(() => {
     if (selectedDevice) {
@@ -378,14 +457,25 @@ export default function App() {
     }
   }, [selectedDevice]);
 
-  // Web Audio synth only runs in Demo Mode (Spotify mode uses user's real Spotify device)
+  useEffect(() => {
+    return () => {
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+      }
+    };
+  }, []);
+
+  // Web Audio synth only runs in Demo Mode (Spotify mode uses SDK, preview, or user's Spotify device)
   useEffect(() => {
     if (authMode === 'demo' && isPlaying) {
       vesperaAudio.start(currentTrack);
     } else {
       vesperaAudio.pause();
     }
-  }, [authMode, isPlaying, currentTrack]);
+    if (authMode !== 'connected') {
+      stopPreviewAudio();
+    }
+  }, [authMode, isPlaying, currentTrack, stopPreviewAudio]);
 
   const sendSpotifyCommand = useCallback(
     async (endpoint: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) => {
@@ -414,6 +504,34 @@ export default function App() {
     []
   );
 
+  const playPreviewUrl = useCallback(
+    async (track: Track) => {
+      if (!track.previewUrl) return false;
+      try {
+        if (!previewAudioRef.current) {
+          previewAudioRef.current = new Audio();
+        }
+        const audio = previewAudioRef.current;
+        audio.src = track.previewUrl;
+        audio.volume = isMuted ? 0 : Math.max(0, Math.min(1, volume / 100));
+        audio.ontimeupdate = () => {
+          setCurrentSec(Math.floor(audio.currentTime));
+        };
+        audio.onended = () => {
+          setIsPlaying(false);
+          setIsPreviewPlaying(false);
+        };
+        await audio.play();
+        setIsPlaying(true);
+        setIsPreviewPlaying(true);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [isMuted, volume]
+  );
+
   const startTrack = useCallback(
     async (track: Track, playlistId: string, startSec = 0) => {
       setActivePlaylistId(playlistId);
@@ -422,39 +540,82 @@ export default function App() {
       setCurrentSec(startSec);
 
       if (authMode === 'connected') {
+        await activateSdkElement();
+        stopPreviewAudio();
         setSpotifyCurrentTrack(track);
-        const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
-          uris: track.uri ? [track.uri] : undefined,
-          deviceId: selectedDevice || undefined,
-        });
-        if (ok) setIsPlaying(true);
+
+        const targetDeviceId = selectedDevice || sdkDeviceId || undefined;
+        if (targetDeviceId) {
+          const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
+            uris: track.uri ? [track.uri] : undefined,
+            deviceId: targetDeviceId,
+          });
+          if (ok) {
+            setIsPlaying(true);
+            return;
+          }
+        }
+
+        if (track.previewUrl && (await playPreviewUrl(track))) {
+          setSpotifyNotice(null);
+          return;
+        }
+
+        setActiveNav('now-playing');
+        setIsPlaying(false);
+        if (!targetDeviceId) {
+          setSpotifyNotice(
+            sdkNeedsReconnect
+              ? 'Click Reconnect to stream full tracks in this browser, or press play in the In-App Spotify Player below.'
+              : 'Use the In-App Spotify Player below to listen directly in Vespera Audio.'
+          );
+        }
       } else {
         vesperaAudio.resumeIfNeeded();
         setIsPlaying(true);
       }
     },
-    [authMode, selectedDevice, sendSpotifyCommand]
+    [
+      authMode,
+      activateSdkElement,
+      stopPreviewAudio,
+      selectedDevice,
+      sdkDeviceId,
+      sendSpotifyCommand,
+      playPreviewUrl,
+      sdkNeedsReconnect,
+    ]
   );
 
   const handleNext = useCallback(
     async (fromAutoAdvance = false) => {
       if (authMode === 'connected' && !fromAutoAdvance) {
-        const ok = await sendSpotifyCommand('/api/spotify/next', 'POST');
-        if (ok) {
-          setTimeout(() => {
-            fetch('/api/spotify/playback', { credentials: 'include' })
-              .then((r) => (r.ok ? r.json() : null))
-              .then((data) => {
-                if (data?.playback?.track) {
-                  setSpotifyCurrentTrack(data.playback.track);
-                  setCurrentTrackId(data.playback.track.id);
-                  setCurrentSec(data.playback.progressSec || 0);
-                }
-              })
-              .catch(() => {});
-          }, 350);
+        if (sdkReady && selectedDevice === sdkDeviceId && sdkPlayerRef.current) {
+          try {
+            await sdkPlayerRef.current.nextTrack();
+            return;
+          } catch {
+            // Fall through
+          }
         }
-        return;
+        if (selectedDevice || sdkDeviceId) {
+          const ok = await sendSpotifyCommand('/api/spotify/next', 'POST');
+          if (ok) {
+            setTimeout(() => {
+              fetch('/api/spotify/playback', { credentials: 'include' })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                  if (data?.playback?.track) {
+                    setSpotifyCurrentTrack(data.playback.track);
+                    setCurrentTrackId(data.playback.track.id);
+                    setCurrentSec(data.playback.progressSec || 0);
+                  }
+                })
+                .catch(() => {});
+            }, 350);
+          }
+          return;
+        }
       }
 
       if (manualQueue.length > 0) {
@@ -486,6 +647,10 @@ export default function App() {
     },
     [
       authMode,
+      sdkReady,
+      selectedDevice,
+      sdkDeviceId,
+      sdkPlayerRef,
       sendSpotifyCommand,
       manualQueue,
       activePlaylist,
@@ -498,22 +663,32 @@ export default function App() {
 
   const handlePrev = useCallback(async () => {
     if (authMode === 'connected') {
-      const ok = await sendSpotifyCommand('/api/spotify/previous', 'POST');
-      if (ok) {
-        setTimeout(() => {
-          fetch('/api/spotify/playback', { credentials: 'include' })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-              if (data?.playback?.track) {
-                setSpotifyCurrentTrack(data.playback.track);
-                setCurrentTrackId(data.playback.track.id);
-                setCurrentSec(data.playback.progressSec || 0);
-              }
-            })
-            .catch(() => {});
-        }, 350);
+      if (sdkReady && selectedDevice === sdkDeviceId && sdkPlayerRef.current) {
+        try {
+          await sdkPlayerRef.current.previousTrack();
+          return;
+        } catch {
+          // Fall through
+        }
       }
-      return;
+      if (selectedDevice || sdkDeviceId) {
+        const ok = await sendSpotifyCommand('/api/spotify/previous', 'POST');
+        if (ok) {
+          setTimeout(() => {
+            fetch('/api/spotify/playback', { credentials: 'include' })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (data?.playback?.track) {
+                  setSpotifyCurrentTrack(data.playback.track);
+                  setCurrentTrackId(data.playback.track.id);
+                  setCurrentSec(data.playback.progressSec || 0);
+                }
+              })
+              .catch(() => {});
+          }, 350);
+        }
+        return;
+      }
     }
 
     if (currentSec > 3) {
@@ -525,7 +700,18 @@ export default function App() {
     const idx = list.findIndex((t) => t.id === currentTrack.id);
     const prevIdx = (idx - 1 + list.length) % list.length;
     startTrack(list[prevIdx], activePlaylist.id, 0);
-  }, [authMode, sendSpotifyCommand, currentSec, activePlaylist, currentTrack, startTrack]);
+  }, [
+    authMode,
+    sdkReady,
+    selectedDevice,
+    sdkDeviceId,
+    sdkPlayerRef,
+    sendSpotifyCommand,
+    currentSec,
+    activePlaylist,
+    currentTrack,
+    startTrack,
+  ]);
 
   // Playback progress ticker
   useEffect(() => {
@@ -555,6 +741,7 @@ export default function App() {
   }, [checkAuthStatus]);
 
   const handleContinueDemo = () => {
+    stopPreviewAudio();
     vesperaAudio.resumeIfNeeded();
     localStorage.setItem(STORAGE_KEYS.demoMode, '1');
     setAuthMode('demo');
@@ -572,6 +759,7 @@ export default function App() {
 
   const handleDisconnect = async () => {
     setIsPlaying(false);
+    stopPreviewAudio();
     vesperaAudio.pause();
     localStorage.removeItem(STORAGE_KEYS.demoMode);
     if (authMode === 'connected') {
@@ -592,13 +780,56 @@ export default function App() {
 
   const handleTogglePlay = async () => {
     if (authMode === 'connected') {
-      const next = !isPlaying;
-      const ok = await sendSpotifyCommand(
-        next ? '/api/spotify/play' : '/api/spotify/pause',
-        'POST',
-        next && selectedDevice ? { deviceId: selectedDevice } : undefined
+      await activateSdkElement();
+      if (isPreviewPlaying && previewAudioRef.current) {
+        if (isPlaying) {
+          previewAudioRef.current.pause();
+          setIsPlaying(false);
+        } else {
+          await previewAudioRef.current.play().catch(() => {});
+          setIsPlaying(true);
+        }
+        return;
+      }
+
+      if (sdkReady && selectedDevice === sdkDeviceId && sdkPlayerRef.current) {
+        try {
+          await sdkPlayerRef.current.togglePlay();
+          return;
+        } catch {
+          // Fallback to Web API play/pause
+        }
+      }
+
+      const targetDeviceId = selectedDevice || sdkDeviceId || undefined;
+      if (targetDeviceId) {
+        const next = !isPlaying;
+        const ok = await sendSpotifyCommand(
+          next ? '/api/spotify/play' : '/api/spotify/pause',
+          'POST',
+          next
+            ? {
+                deviceId: targetDeviceId,
+                uris: !isPlaying && currentTrack.uri ? [currentTrack.uri] : undefined,
+              }
+            : undefined
+        );
+        if (ok) {
+          setIsPlaying(next);
+          return;
+        }
+      }
+
+      if (!isPlaying && currentTrack.previewUrl && (await playPreviewUrl(currentTrack))) {
+        setSpotifyNotice(null);
+        return;
+      }
+
+      setSpotifyNotice(
+        sdkNeedsReconnect
+          ? 'Click Reconnect to enable full in-browser audio, or press play in the In-App Spotify Player below.'
+          : 'Press play in the In-App Spotify Player below to listen directly in Vespera Audio.'
       );
-      if (ok) setIsPlaying(next);
       return;
     }
     vesperaAudio.resumeIfNeeded();
@@ -608,6 +839,14 @@ export default function App() {
   const handleSeek = async (sec: number) => {
     setCurrentSec(sec);
     if (authMode === 'connected') {
+      if (isPreviewPlaying && previewAudioRef.current) {
+        previewAudioRef.current.currentTime = sec;
+        return;
+      }
+      if (sdkReady && selectedDevice === sdkDeviceId && sdkPlayerRef.current) {
+        await sdkPlayerRef.current.seek(sec * 1000).catch(() => {});
+        return;
+      }
       await sendSpotifyCommand('/api/spotify/seek', 'PUT', { positionMs: sec * 1000 });
     }
   };
@@ -666,16 +905,33 @@ export default function App() {
     if (!playlist) return;
 
     if (authMode === 'connected') {
+      await activateSdkElement();
+      stopPreviewAudio();
       setActivePlaylistId(playlistId);
       setFeaturedPlaylistId(playlistId);
-      const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
-        contextUri: playlist.uri,
-        deviceId: selectedDevice || undefined,
-      });
-      if (ok) {
-        setIsPlaying(true);
-        setActiveNav('now-playing');
+      const targetDeviceId = selectedDevice || sdkDeviceId || undefined;
+      if (targetDeviceId) {
+        const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
+          contextUri: playlist.uri,
+          deviceId: targetDeviceId,
+        });
+        if (ok) {
+          setIsPlaying(true);
+          setActiveNav('now-playing');
+          return;
+        }
       }
+      if (playlist.tracks.length > 0) {
+        setSpotifyCurrentTrack(playlist.tracks[0]);
+        setCurrentTrackId(playlist.tracks[0].id);
+        setCurrentSec(0);
+      }
+      setActiveNav('now-playing');
+      setSpotifyNotice(
+        sdkNeedsReconnect
+          ? 'Click Reconnect to enable full in-browser audio, or press play in the In-App Spotify Player below.'
+          : 'Use the In-App Spotify Player below to listen directly in Vespera Audio.'
+      );
       return;
     }
 
@@ -763,7 +1019,16 @@ export default function App() {
               </span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
-              {authMode === 'connected' && spotifyDevices.length === 0 && (
+              {authMode === 'connected' && sdkNeedsReconnect && (
+                <button
+                  type="button"
+                  onClick={() => setConnectModalOpen(true)}
+                  className="text-on-oxford-blue bg-oxford-blue px-3 py-1 rounded-full text-label-sm font-label hover:bg-secondary-container transition-colors shrink-0 cursor-pointer"
+                >
+                  Reconnect
+                </button>
+              )}
+              {authMode === 'connected' && activeDevicesList.length === 0 && (
                 <a
                   href="https://open.spotify.com"
                   target="_blank"
@@ -793,6 +1058,13 @@ export default function App() {
             isShuffle={isShuffle}
             repeatMode={repeatMode}
             isLiked={likedTrackIds.includes(currentTrack.id)}
+            showSpotifyEmbed={
+              authMode === 'connected' && !sdkReady && activeDevicesList.length === 0 && !isPreviewPlaying
+            }
+            embedType={spotifyCurrentTrack ? 'track' : 'playlist'}
+            embedId={spotifyCurrentTrack ? spotifyCurrentTrack.id : activePlaylist.id}
+            sdkNeedsReconnect={sdkNeedsReconnect}
+            onReconnectClick={() => setConnectModalOpen(true)}
             onTogglePlay={handleTogglePlay}
             onNext={() => handleNext(false)}
             onPrev={handlePrev}

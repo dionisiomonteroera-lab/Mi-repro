@@ -10,6 +10,11 @@ interface NowPlayingViewProps {
   isShuffle: boolean;
   repeatMode: RepeatMode;
   isLiked: boolean;
+  showSpotifyEmbed?: boolean;
+  embedType?: 'track' | 'playlist';
+  embedId?: string;
+  sdkNeedsReconnect?: boolean;
+  onReconnectClick?: () => void;
   onTogglePlay: () => void;
   onNext: () => void;
   onPrev: () => void;
@@ -26,6 +31,11 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
   isShuffle,
   repeatMode,
   isLiked,
+  showSpotifyEmbed = false,
+  embedType = 'track',
+  embedId,
+  sdkNeedsReconnect = false,
+  onReconnectClick,
   onTogglePlay,
   onNext,
   onPrev,
@@ -34,6 +44,7 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
   onCycleRepeat,
   onToggleLike,
 }) => {
+  const validSpotifyId = Boolean(embedId && /^[a-zA-Z0-9]{10,40}$/.test(embedId));
   return (
     <main className="flex-1 min-h-0 overflow-y-auto flex flex-col px-4 md:px-8 py-4 md:py-6">
       <div className="my-auto mx-auto w-full max-w-xl flex flex-col items-center gap-6 md:gap-8">
@@ -42,7 +53,11 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
           <ArtworkImage
             src={track.art}
             alt={`${track.title} album cover`}
-            className="w-[min(62vw,34dvh,280px)] h-[min(62vw,34dvh,280px)] sm:w-[min(44vw,38dvh,320px)] sm:h-[min(44vw,38dvh,320px)] rounded-md object-cover border border-outline-variant"
+            className={`${
+              showSpotifyEmbed && validSpotifyId
+                ? 'w-[min(46vw,24dvh,220px)] h-[min(46vw,24dvh,220px)] sm:w-[min(36vw,26dvh,240px)] sm:h-[min(36vw,26dvh,240px)]'
+                : 'w-[min(62vw,34dvh,280px)] h-[min(62vw,34dvh,280px)] sm:w-[min(44vw,38dvh,320px)] sm:h-[min(44vw,38dvh,320px)]'
+            } rounded-md object-cover border border-outline-variant`}
             style={{
               boxShadow:
                 '0 28px 64px -16px rgba(0, 0, 0, 0.85), 0 12px 32px -12px rgba(158, 42, 54, 0.28)',
@@ -186,6 +201,34 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
             </button>
           </div>
         </div>
+
+        {showSpotifyEmbed && validSpotifyId && (
+          <div className="w-full flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-label-sm uppercase tracking-wider text-secondary">
+                In-App Spotify Player
+              </span>
+              {sdkNeedsReconnect && onReconnectClick && (
+                <button
+                  type="button"
+                  onClick={onReconnectClick}
+                  className="font-label text-label-sm text-on-oxford-blue bg-oxford-blue px-3 py-1 rounded-full hover:bg-secondary-container transition-colors cursor-pointer"
+                >
+                  Enable Full Premium Browser Audio
+                </button>
+              )}
+            </div>
+            <iframe
+              title={`Spotify player for ${track.title}`}
+              src={`https://open.spotify.com/embed/${embedType}/${encodeURIComponent(embedId!)}?utm_source=generator&theme=0`}
+              width="100%"
+              height="152"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              className="rounded-md border border-outline-variant bg-surface-container"
+            />
+          </div>
+        )}
       </div>
     </main>
   );
