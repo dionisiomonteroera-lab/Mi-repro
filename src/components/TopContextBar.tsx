@@ -10,8 +10,8 @@ export const TopContextBar: React.FC<TopContextBarProps> = ({
   onOpenMobileMenu,
 }) => {
   return (
-    <header className="px-md md:px-2xl py-md flex items-center justify-between gap-md border-b border-outline-variant bg-surface-container-low shrink-0">
-      <div className="flex items-center gap-sm min-w-0">
+    <header className="px-4 md:px-8 py-3 flex items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
@@ -30,7 +30,7 @@ export const TopContextBar: React.FC<TopContextBarProps> = ({
           {playlistTitle}
         </span>
       </div>
-      <div className="hidden sm:flex items-center gap-md shrink-0">
+      <div className="hidden sm:flex items-center gap-3 shrink-0">
         <span className="font-mono text-mono-sm text-outline whitespace-nowrap">
           LOSSLESS · 24-BIT
         </span>

@@ -35,8 +35,8 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
   onToggleLike,
 }) => {
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto flex flex-col px-lg md:px-2xl py-lg md:py-xl">
-      <div className="my-auto mx-auto w-full max-w-xl flex flex-col items-center gap-lg md:gap-2xl">
+    <main className="flex-1 min-h-0 overflow-y-auto flex flex-col px-4 md:px-8 py-4 md:py-6">
+      <div className="my-auto mx-auto w-full max-w-xl flex flex-col items-center gap-6 md:gap-8">
         {/* Album Artwork with Subtle Ambient Drop Shadow */}
         <div className="relative shrink-0">
           <ArtworkImage
@@ -51,8 +51,8 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
         </div>
 
         {/* Track Info & Progress */}
-        <div className="w-full flex flex-col items-center gap-lg md:gap-xl">
-          <div className="w-full flex flex-col items-center text-center gap-xs relative px-10">
+        <div className="w-full flex flex-col items-center gap-4 md:gap-6">
+          <div className="w-full flex flex-col items-center text-center gap-1 relative px-10">
             <h1 className="font-headline text-headline-md sm:text-headline-lg text-on-surface text-balance max-w-full truncate">
               {track.title}
             </h1>
@@ -86,7 +86,7 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
           </div>
 
           {/* Interactive Progress Bar */}
-          <div className="w-full flex flex-col gap-sm">
+          <div className="w-full flex flex-col gap-2">
             <input
               type="range"
               min={0}
@@ -107,7 +107,7 @@ export const NowPlayingView: React.FC<NowPlayingViewProps> = ({
           </div>
 
           {/* Centered Playback Controls Bar */}
-          <div className="flex items-center justify-center gap-md sm:gap-xl">
+          <div className="flex items-center justify-center gap-3 sm:gap-6">
             <button
               type="button"
               onClick={onToggleShuffle}

@@ -41,8 +41,8 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
         aria-label="Playback Queue"
         className="relative z-10 h-dvh w-full max-w-sm bg-surface-container border-l border-outline-variant flex flex-col shadow-2xl"
       >
-        <header className="px-lg py-lg border-b border-outline-variant flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-sm">
+        <header className="px-4 py-4 border-b border-outline-variant flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">
               queue_music
             </span>
@@ -60,13 +60,13 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
           </button>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto p-lg flex flex-col gap-xl">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-6">
           {/* Now Playing Section */}
-          <section className="flex flex-col gap-sm">
+          <section className="flex flex-col gap-2">
             <span className="font-label text-label-sm uppercase tracking-wider text-outline">
               Now Playing
             </span>
-            <div className="flex items-center gap-md p-sm rounded-md bg-surface-container-high border border-outline-variant">
+            <div className="flex items-center gap-3 p-2 rounded-md bg-surface-container-high border border-outline-variant">
               <ArtworkImage
                 src={currentTrack.art}
                 alt={`${currentTrack.title} cover`}
@@ -88,7 +88,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
 
           {/* Manual Queue */}
           {manualQueue.length > 0 && (
-            <section className="flex flex-col gap-sm">
+            <section className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-label text-label-sm uppercase tracking-wider text-outline">
                   Next in Queue
@@ -101,11 +101,11 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                   Clear
                 </button>
               </div>
-              <div className="flex flex-col gap-xs">
+              <div className="flex flex-col gap-1">
                 {manualQueue.map((track, idx) => (
                   <div
                     key={`${track.id}-${idx}`}
-                    className="flex items-center justify-between gap-sm p-sm rounded-md hover:bg-surface-container-high transition-colors duration-state-change group"
+                    className="flex items-center justify-between gap-2 p-2 rounded-md hover:bg-surface-container-high transition-colors duration-state-change group"
                   >
                     <button
                       type="button"
@@ -113,7 +113,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                         onRemoveQueued(idx);
                         onPlayTrack(track, track.playlistId);
                       }}
-                      className="flex items-center gap-md min-w-0 flex-1 text-left cursor-pointer"
+                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <ArtworkImage
                         src={track.art}
@@ -146,7 +146,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
           )}
 
           {/* Up Next from Playlist */}
-          <section className="flex flex-col gap-sm">
+          <section className="flex flex-col gap-2">
             <span className="font-label text-label-sm uppercase tracking-wider text-outline">
               Next from {playlistTitle}
             </span>
@@ -155,15 +155,15 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                 End of playlist reached. Enable Repeat to loop playback.
               </p>
             ) : (
-              <div className="flex flex-col gap-xs">
+              <div className="flex flex-col gap-1">
                 {upNextTracks.map((track) => (
                   <button
                     key={track.id}
                     type="button"
                     onClick={() => onPlayTrack(track, track.playlistId)}
-                    className="flex items-center justify-between gap-md p-sm rounded-md hover:bg-surface-container-high transition-colors duration-state-change text-left cursor-pointer"
+                    className="flex items-center justify-between gap-3 p-2 rounded-md hover:bg-surface-container-high transition-colors duration-state-change text-left cursor-pointer"
                   >
-                    <div className="flex items-center gap-md min-w-0 flex-1">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <ArtworkImage
                         src={track.art}
                         alt={`${track.title} cover`}

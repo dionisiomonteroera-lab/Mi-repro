@@ -288,7 +288,11 @@ export function createApp(): express.Express {
           res.json({ connected: false, configured, redirectUri });
           return;
         }
-        res.json({ connected: true, configured, redirectUri });
+        const apiError =
+          meResp.status === 403
+            ? 'Spotify returned 403 Forbidden. In Spotify Developer Dashboard (Development Mode), add your Spotify email under User Management.'
+            : `Spotify profile request returned HTTP ${meResp.status}.`;
+        res.json({ connected: true, configured, redirectUri, apiError });
         return;
       }
 
@@ -342,6 +346,20 @@ export function createApp(): express.Express {
         spotifyFetch(token, '/me/player/devices'),
         spotifyFetch(token, '/me/player'),
       ]);
+
+      if (playlistsResp.status === 401 || likedResp.status === 401) {
+        res.clearCookie(SESSION_COOKIE_NAME, BASE_COOKIE_OPTIONS);
+        res.status(401).json({ error: 'Spotify session expired. Please reconnect your account.' });
+        return;
+      }
+
+      if (playlistsResp.status === 403 && likedResp.status === 403) {
+        res.status(403).json({
+          error:
+            'Spotify denied library access (403). If your Spotify app is in Development Mode, add your Spotify email under User Management in Spotify Developer Dashboard.',
+        });
+        return;
+      }
 
       const playlistsJson = playlistsResp.ok
         ? ((await playlistsResp.json()) as {

@@ -29,9 +29,9 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
   const effectiveVolume = isMuted ? 0 : volume;
 
   return (
-    <footer className="px-md md:px-2xl py-sm md:py-md border-t border-outline-variant bg-surface-container flex items-center justify-between gap-sm md:gap-lg shrink-0">
+    <footer className="px-4 md:px-8 py-2 md:py-3 border-t border-outline-variant bg-surface-container flex items-center justify-between gap-2 md:gap-4 shrink-0">
       {/* Active Playback Device Selector */}
-      <div className="flex items-center gap-sm md:gap-md min-w-0">
+      <div className="flex items-center gap-2 md:gap-3 min-w-0">
         <span className="material-symbols-outlined text-title-lg text-secondary shrink-0" aria-hidden="true">
           speaker_group
         </span>
@@ -43,7 +43,7 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
           value={selectedDevice}
           onChange={(e) => onSelectDevice(e.target.value)}
           disabled={devices.length === 0}
-          className="max-w-[140px] sm:max-w-[230px] truncate rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer disabled:opacity-60"
+          className="max-w-[140px] sm:max-w-[230px] truncate rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md py-1 pl-3 pr-6 focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer disabled:opacity-60"
         >
           {devices.length === 0 ? (
             <option value="">No active device</option>
@@ -65,8 +65,8 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
       </div>
 
       {/* Volume Slider & Queue Toggle */}
-      <div className="flex items-center gap-sm sm:gap-md md:gap-xl shrink-0">
-        <div className="flex items-center gap-xs sm:gap-sm w-24 sm:w-40 md:w-48">
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-6 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 w-24 sm:w-40 md:w-48">
           <button
             type="button"
             onClick={onToggleMute}
@@ -96,7 +96,7 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
           onClick={onToggleQueue}
           aria-label="Toggle playback queue"
           aria-expanded={queueOpen}
-          className={`inline-flex items-center gap-xs sm:gap-sm px-md py-xs rounded-full border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer shrink-0 ${
+          className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer shrink-0 ${
             queueOpen
               ? 'bg-oxford-blue border-secondary text-on-oxford-blue'
               : 'bg-surface-container-high border-outline-variant text-on-surface hover:bg-oxford-blue hover:text-on-oxford-blue'

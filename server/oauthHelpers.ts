@@ -226,6 +226,15 @@ export function unsealSessionCookie(cookieValue: string | undefined): SessionEnt
   }
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function renderOAuthCallbackHtml(
   success: boolean,
   errorMessage?: string,
@@ -235,8 +244,8 @@ export function renderOAuthCallbackHtml(
     : { type: 'OAUTH_AUTH_ERROR', error: errorMessage || 'Authentication failed' };
   const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   const statusText = success
-    ? 'Authentication successful. This window will close automatically.'
-    : 'Authentication failed. You can close this window and try again.';
+    ? 'Authentication successful. Redirecting back to Vespera Audio...'
+    : `Authentication failed: ${escapeHtml(errorMessage || 'Unable to complete Spotify sign-in.')}`;
 
   return `<!doctype html>
 <html>
@@ -248,12 +257,13 @@ export function renderOAuthCallbackHtml(
         if (window.opener) {
           window.opener.postMessage(msg, window.location.origin);
           window.close();
-        } else {
+        } else if (${success ? 'true' : 'false'}) {
           window.location.href = '/';
         }
       })();
     </script>
     <p>${statusText}</p>
+    ${!success ? '<p><a href="/" style="color:#8290B6;">Return to Vespera Audio</a></p>' : ''}
   </body>
 </html>`;
 }

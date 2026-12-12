@@ -60,6 +60,8 @@ export default function App() {
   const [spotifyLikedTracks, setSpotifyLikedTracks] = useState<Track[]>([]);
   const [spotifyDevices, setSpotifyDevices] = useState<PlaybackDevice[]>([]);
   const [spotifyCurrentTrack, setSpotifyCurrentTrack] = useState<Track | null>(null);
+  const [spotifyConfigured, setSpotifyConfigured] = useState<boolean | undefined>(undefined);
+  const [spotifyRedirectUri, setSpotifyRedirectUri] = useState<string | undefined>(undefined);
   const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
 
   const [activeNav, setActiveNav] = useState<NavSection>('now-playing');
@@ -100,35 +102,47 @@ export default function App() {
   const [connectModalOpen, setConnectModalOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  const loadPlaylistTracks = useCallback(async (playlistId: string) => {
+  const loadPlaylistTracks = useCallback(async (playlistId: string): Promise<Track[] | null> => {
     try {
       const res = await fetch(
         `/api/spotify/playlist/${encodeURIComponent(playlistId)}/tracks`,
         { credentials: 'include' }
       );
-      if (!res.ok) return;
+      if (!res.ok) return null;
       const data = (await res.json()) as { tracks?: Track[] };
-      if (!data.tracks) return;
+      if (!data.tracks) return null;
       setSpotifyPlaylists((prev) =>
         prev.map((pl) => (pl.id === playlistId ? { ...pl, tracks: data.tracks! } : pl))
       );
+      return data.tracks;
     } catch {
-      // Ignore transient track fetch errors
+      return null;
     }
   }, []);
 
   const loadSpotifyOverview = useCallback(async () => {
     try {
       const res = await fetch('/api/spotify/overview', { credentials: 'include' });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        if (res.status === 401) {
+          setAuthMode('unauthenticated');
+          setSpotifyUser(null);
+        }
+        setSpotifyNotice(
+          errData.error || `Could not load Spotify library data (HTTP ${res.status}).`
+        );
+        return;
+      }
       const data = (await res.json()) as SpotifyOverviewPayload;
 
+      let firstTracksPromise: Promise<Track[] | null> | null = null;
       if (data.playlists.length > 0) {
         setSpotifyPlaylists(data.playlists);
         const firstId = data.playlists[0].id;
         setActivePlaylistId(firstId);
         setFeaturedPlaylistId(firstId);
-        loadPlaylistTracks(firstId);
+        firstTracksPromise = loadPlaylistTracks(firstId);
       }
 
       setSpotifyLikedTracks(data.likedTracks);
@@ -156,6 +170,13 @@ export default function App() {
         setSpotifyCurrentTrack(data.likedTracks[0]);
         setCurrentTrackId(data.likedTracks[0].id);
         setCurrentSec(0);
+      } else if (firstTracksPromise) {
+        const tracks = await firstTracksPromise;
+        if (tracks && tracks.length > 0) {
+          setSpotifyCurrentTrack(tracks[0]);
+          setCurrentTrackId(tracks[0].id);
+          setCurrentSec(0);
+        }
       }
     } catch {
       setSpotifyNotice('Could not load Spotify library data.');
@@ -168,8 +189,20 @@ export default function App() {
       if (!res.ok) return;
       const status = (await res.json()) as {
         connected: boolean;
+        configured?: boolean;
+        redirectUri?: string;
+        apiError?: string;
         user?: SpotifyUserProfile;
       };
+      if (typeof status.configured === 'boolean') {
+        setSpotifyConfigured(status.configured);
+      }
+      if (status.redirectUri) {
+        setSpotifyRedirectUri(status.redirectUri);
+      }
+      if (status.apiError) {
+        setSpotifyNotice(status.apiError);
+      }
       if (status.connected) {
         localStorage.removeItem(STORAGE_KEYS.demoMode);
         setAuthMode('connected');
@@ -625,6 +658,8 @@ export default function App() {
   if (authMode === 'unauthenticated') {
     return (
       <ConnectOnboardingView
+        spotifyConfigured={spotifyConfigured}
+        initialRedirectUri={spotifyRedirectUri}
         onSpotifyConnected={handleSpotifyConnected}
         onContinueDemo={handleContinueDemo}
       />
@@ -657,9 +692,9 @@ export default function App() {
         {spotifyNotice && (
           <div
             role="status"
-            className="px-lg md:px-2xl py-sm bg-surface-container-high border-b border-outline-variant flex items-center justify-between gap-md"
+            className="px-4 md:px-8 py-2 bg-surface-container-high border-b border-outline-variant flex items-center justify-between gap-3 shrink-0"
           >
-            <div className="flex items-center gap-sm min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">
                 info
               </span>
@@ -772,6 +807,7 @@ export default function App() {
         open={connectModalOpen}
         authMode={authMode}
         spotifyUser={spotifyUser}
+        initialRedirectUri={spotifyRedirectUri}
         onClose={() => setConnectModalOpen(false)}
         onSpotifyConnected={handleSpotifyConnected}
         onSwitchDemo={handleContinueDemo}

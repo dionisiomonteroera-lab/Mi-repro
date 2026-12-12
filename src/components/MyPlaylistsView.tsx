@@ -34,8 +34,8 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
 
   if (playlists.length === 0) {
     return (
-      <main className="flex-1 min-h-0 overflow-y-auto px-lg md:px-2xl py-lg md:py-2xl">
-        <div className="w-full max-w-6xl mx-auto flex flex-col gap-xs">
+      <main className="flex-1 min-h-0 overflow-y-auto px-4 md:px-8 py-4 md:py-8">
+        <div className="w-full max-w-6xl mx-auto flex flex-col gap-1">
           <h1 className="font-headline text-headline-lg text-on-surface">My Playlists</h1>
           <p className="font-body text-body-md text-on-surface-variant">
             No playlists found in this Spotify account yet.
@@ -57,18 +57,18 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
   });
 
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto px-lg md:px-2xl py-lg md:py-2xl">
-      <div className="w-full max-w-6xl mx-auto flex flex-col gap-xl md:gap-2xl">
+    <main className="flex-1 min-h-0 overflow-y-auto px-4 md:px-8 py-4 md:py-8">
+      <div className="w-full max-w-6xl mx-auto flex flex-col gap-6 md:gap-8">
         {/* Page Title & Filter Row */}
-        <div className="flex flex-wrap items-end justify-between gap-lg">
-          <div className="flex flex-col gap-xs">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-1">
             <h1 className="font-headline text-headline-lg text-on-surface">My Playlists</h1>
             <p className="font-body text-body-md text-on-surface-variant">
               {playlists.length} synced collections · {totalTracks} total tracks
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-sm">
+          <div className="flex flex-wrap items-center gap-2">
             {FILTER_OPTIONS.map((opt) => {
               const active = filter === opt.id;
               return (
@@ -76,7 +76,7 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setFilter(opt.id)}
-                  className={`px-lg py-xs rounded-full font-label text-label-md transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full font-label text-label-md transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-oxford-blue text-on-oxford-blue'
                       : 'bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
@@ -92,7 +92,7 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
         {/* Featured / Active Playlist Spotlight Card */}
         <section
           aria-labelledby="featured-playlist-title"
-          className="rounded-md bg-surface-container border border-outline-variant p-lg md:p-xl grid grid-cols-1 md:grid-cols-[176px_1fr] lg:grid-cols-[200px_1fr] gap-lg md:gap-2xl items-center"
+          className="rounded-md bg-surface-container border border-outline-variant p-4 md:p-6 grid grid-cols-1 md:grid-cols-[176px_1fr] lg:grid-cols-[200px_1fr] gap-4 md:gap-8 items-center"
         >
           <ArtworkImage
             src={featuredPlaylist.cover}
@@ -101,9 +101,9 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
             style={{ boxShadow: '0 20px 44px -12px rgba(0, 0, 0, 0.75)' }}
           />
 
-          <div className="flex flex-col gap-lg min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-md">
-              <div className="flex flex-col gap-xs min-w-0 flex-1">
+          <div className="flex flex-col gap-4 min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-1 min-w-0 flex-1">
                 <span className="font-label text-label-sm uppercase tracking-wider text-secondary">
                   Active Playlist
                 </span>
@@ -124,7 +124,7 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onPlayPlaylist(featuredPlaylist.id)}
-                className="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change shrink-0 cursor-pointer"
               >
                 <span
                   className="material-symbols-outlined text-title-lg"
@@ -138,9 +138,9 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
             </div>
 
             {/* Compact 3-Track Preview List */}
-            <div className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-sm">
+            <div className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-2">
               {featuredPlaylist.tracks.length === 0 ? (
-                <div className="py-md font-body text-body-sm text-on-surface-variant">
+                <div className="py-3 font-body text-body-sm text-on-surface-variant">
                   Loading playlist tracks...
                 </div>
               ) : (
@@ -150,12 +150,12 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
                   return (
                     <div
                       key={track.id}
-                      className="py-sm flex items-center justify-between gap-md group rounded-sm px-xs -mx-xs hover:bg-surface-container-high transition-colors duration-state-change"
+                      className="py-2 flex items-center justify-between gap-3 group rounded-sm px-1 -mx-1 hover:bg-surface-container-high transition-colors duration-state-change"
                     >
                       <button
                         type="button"
                         onClick={() => onPlayTrack(track, featuredPlaylist.id)}
-                        className="flex items-center gap-md min-w-0 flex-1 text-left cursor-pointer"
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                       >
                         <span
                           className={`font-mono text-mono-sm tabular-nums w-5 shrink-0 ${
@@ -176,7 +176,7 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
                         </span>
                       </button>
 
-                      <div className="flex items-center gap-sm shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => onAddToQueue(track)}
@@ -201,7 +201,7 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
         </section>
 
         {/* Responsive Playlist Collection Grid */}
-        <section aria-label="More playlists" className="flex flex-col gap-lg">
+        <section aria-label="More playlists" className="flex flex-col gap-4">
           <h2 className="font-title text-title-lg text-on-surface">
             {filter === 'all'
               ? 'Synced Collections'
@@ -209,13 +209,13 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
               ? 'Recently Played Collections'
               : 'Collections Created by You'}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md md:gap-lg items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 items-stretch">
             {gridPlaylists.map((playlist) => (
               <button
                 key={playlist.id}
                 type="button"
                 onClick={() => onSelectFeaturedPlaylist(playlist.id)}
-                className={`h-full text-left rounded-md bg-surface-container border p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer ${
+                className={`h-full text-left rounded-md bg-surface-container border p-4 flex flex-col gap-3 hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer ${
                   playlist.id === featuredPlaylist.id
                     ? 'border-secondary bg-surface-container-high'
                     : 'border-outline-variant'
@@ -226,14 +226,14 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
                   alt={`${playlist.title} cover`}
                   className="w-full aspect-square rounded-sm object-cover border border-outline-variant"
                 />
-                <div className="flex flex-col gap-xs min-w-0">
+                <div className="flex flex-col gap-1 min-w-0">
                   <span className="font-title text-title-md text-on-surface truncate">
                     {playlist.title}
                   </span>
                   <span className="font-body text-body-sm text-on-surface-variant line-clamp-2">
                     {playlist.description}
                   </span>
-                  <span className="font-mono text-mono-sm text-outline tabular-nums mt-xs">
+                  <span className="font-mono text-mono-sm text-outline tabular-nums mt-1">
                     {playlist.shortMeta}
                   </span>
                 </div>
