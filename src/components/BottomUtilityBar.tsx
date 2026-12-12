@@ -29,10 +29,10 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
   const effectiveVolume = isMuted ? 0 : volume;
 
   return (
-    <footer className="px-lg md:px-2xl py-md border-t border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-md md:gap-lg shrink-0">
+    <footer className="px-md md:px-2xl py-sm md:py-md border-t border-outline-variant bg-surface-container flex items-center justify-between gap-sm md:gap-lg shrink-0">
       {/* Active Playback Device Selector */}
-      <div className="flex items-center gap-md">
-        <span className="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">
+      <div className="flex items-center gap-sm md:gap-md min-w-0">
+        <span className="material-symbols-outlined text-title-lg text-secondary shrink-0" aria-hidden="true">
           speaker_group
         </span>
         <label htmlFor="device-selector" className="sr-only">
@@ -43,10 +43,10 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
           value={selectedDevice}
           onChange={(e) => onSelectDevice(e.target.value)}
           disabled={devices.length === 0}
-          className="rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer disabled:opacity-60"
+          className="max-w-[140px] sm:max-w-[230px] truncate rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer disabled:opacity-60"
         >
           {devices.length === 0 ? (
-            <option value="">No active Spotify device</option>
+            <option value="">No active device</option>
           ) : (
             devices.map((device) => {
               const baseName = device.label.replace(' (Active)', '');
@@ -65,8 +65,8 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
       </div>
 
       {/* Volume Slider & Queue Toggle */}
-      <div className="flex items-center gap-md md:gap-xl ml-auto">
-        <div className="flex items-center gap-sm w-40 sm:w-48">
+      <div className="flex items-center gap-sm sm:gap-md md:gap-xl shrink-0">
+        <div className="flex items-center gap-xs sm:gap-sm w-24 sm:w-40 md:w-48">
           <button
             type="button"
             onClick={onToggleMute}
@@ -84,9 +84,9 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
             value={effectiveVolume}
             onChange={(e) => onChangeVolume(parseInt(e.target.value, 10))}
             aria-label="Volume level"
-            className="vespera-range w-full"
+            className="vespera-range w-full min-w-0"
           />
-          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums w-9 text-right shrink-0">
+          <span className="hidden sm:inline font-mono text-mono-sm text-on-surface-variant tabular-nums w-9 text-right shrink-0">
             {effectiveVolume}%
           </span>
         </div>
@@ -96,7 +96,7 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
           onClick={onToggleQueue}
           aria-label="Toggle playback queue"
           aria-expanded={queueOpen}
-          className={`inline-flex items-center gap-sm px-md py-xs rounded-full border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer shrink-0 ${
+          className={`inline-flex items-center gap-xs sm:gap-sm px-md py-xs rounded-full border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer shrink-0 ${
             queueOpen
               ? 'bg-oxford-blue border-secondary text-on-oxford-blue'
               : 'bg-surface-container-high border-outline-variant text-on-surface hover:bg-oxford-blue hover:text-on-oxford-blue'
@@ -105,7 +105,7 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
           <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
             queue_music
           </span>
-          <span className="font-label text-label-md">Queue</span>
+          <span className="hidden sm:inline font-label text-label-md">Queue</span>
           {queueCount > 0 && (
             <span className="font-mono text-mono-sm text-secondary tabular-nums">
               {queueCount}

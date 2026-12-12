@@ -44,10 +44,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     : '';
 
   const sidebarContent = (
-    <aside className="w-sidebar-width h-full shrink-0 bg-surface-container border-r border-outline-variant flex flex-col justify-between">
-      <div className="flex flex-col gap-xl p-lg min-h-0 flex-1 overflow-y-auto">
+    <aside className="w-sidebar-width h-full min-h-0 shrink-0 bg-surface-container border-r border-outline-variant flex flex-col justify-between">
+      <div className="flex flex-col gap-lg p-lg min-h-0 flex-1 overflow-hidden">
         {/* User Profile Header */}
-        <div className="flex items-center justify-between gap-sm pb-lg border-b border-outline-variant">
+        <div className="flex items-center justify-between gap-sm pb-md border-b border-outline-variant shrink-0">
           <div className="flex items-center gap-md min-w-0">
             {isConnected ? (
               <ArtworkImage
@@ -95,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+            className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               close
@@ -104,7 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Primary Navigation */}
-        <nav aria-label="Main navigation" className="flex flex-col gap-xs">
+        <nav aria-label="Main navigation" className="flex flex-col gap-xs shrink-0">
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item.id;
             return (
@@ -136,8 +136,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Scrollable Playlists List */}
-        <div className="flex flex-col gap-md pt-md border-t border-outline-variant">
-          <div className="flex items-center justify-between px-xs">
+        <div className="flex flex-col gap-md pt-md border-t border-outline-variant flex-1 min-h-0">
+          <div className="flex items-center justify-between px-xs shrink-0">
             <span className="font-label text-label-sm uppercase tracking-wider text-outline">
               Your Playlists
             </span>
@@ -146,7 +146,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
 
-          <ul className="flex flex-col gap-xs max-h-80 overflow-y-auto pr-xs" aria-label="User playlists">
+          <ul className="flex flex-col gap-xs flex-1 min-h-0 overflow-y-auto pr-xs" aria-label="User playlists">
             {playlists.map((playlist) => {
               const isSelected = playlist.id === activePlaylistId;
               return (

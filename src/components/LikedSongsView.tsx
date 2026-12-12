@@ -23,8 +23,9 @@ export const LikedSongsView: React.FC<LikedSongsViewProps> = ({
   onBrowsePlaylists,
 }) => {
   return (
-    <main className="flex-1 flex flex-col px-lg md:px-2xl py-2xl gap-2xl overflow-y-auto">
-      <div className="flex flex-wrap items-end justify-between gap-lg">
+    <main className="flex-1 min-h-0 overflow-y-auto px-lg md:px-2xl py-lg md:py-2xl">
+      <div className="w-full max-w-6xl mx-auto flex flex-col gap-xl md:gap-2xl">
+        <div className="flex flex-wrap items-end justify-between gap-lg">
         <div className="flex flex-col gap-xs">
           <h1 className="font-headline text-headline-lg text-on-surface">Liked Songs</h1>
           <p className="font-body text-body-md text-on-surface-variant">
@@ -147,6 +148,7 @@ export const LikedSongsView: React.FC<LikedSongsViewProps> = ({
           })}
         </section>
       )}
+      </div>
     </main>
   );
 };

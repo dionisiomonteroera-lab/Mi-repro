@@ -632,7 +632,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex bg-surface overflow-hidden relative">
+    <div className="h-dvh w-full flex bg-surface overflow-hidden relative">
       <Sidebar
         authMode={authMode}
         spotifyUser={spotifyUser}
@@ -648,7 +648,7 @@ export default function App() {
         onOpenConnectModal={() => setConnectModalOpen(true)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 justify-between bg-surface">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full bg-surface">
         <TopContextBar
           playlistTitle={activePlaylist.title}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}

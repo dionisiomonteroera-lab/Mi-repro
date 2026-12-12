@@ -26,7 +26,20 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex bg-surface relative">
+    <div className="min-h-dvh w-full flex flex-col md:flex-row bg-surface relative">
+      {/* Compact Mobile Header */}
+      <header className="md:hidden px-lg py-md bg-surface-container border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-sm">
+          <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-title-md text-outline" aria-hidden="true">
+              person
+            </span>
+          </div>
+          <span className="font-title text-title-md text-on-surface">Vespera Audio</span>
+        </div>
+        <span className="font-label text-label-sm text-outline">Not Connected</span>
+      </header>
+
       {/* Left Sidebar (260px) — Unauthenticated State */}
       <aside className="hidden md:flex w-sidebar-width shrink-0 bg-surface-container border-r border-outline-variant flex-col justify-between">
         <div className="flex flex-col gap-xl p-lg">
@@ -76,11 +89,11 @@ export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
       </aside>
 
       {/* Main Central Stage with Onboarding Card */}
-      <main className="flex-1 flex items-center justify-center p-lg md:p-2xl bg-surface">
+      <main className="flex-1 flex items-center justify-center p-lg md:p-2xl bg-surface overflow-y-auto">
         <section
           aria-labelledby="onboarding-title"
           aria-describedby="onboarding-desc"
-          className="rounded-md bg-surface-container border border-outline-variant p-xl md:p-2xl max-w-md w-full flex flex-col gap-xl"
+          className="rounded-md bg-surface-container border border-outline-variant p-lg sm:p-2xl max-w-md w-full flex flex-col gap-lg sm:gap-xl my-auto"
           style={{ boxShadow: '0 28px 64px -16px rgba(0, 0, 0, 0.85)' }}
         >
           <div className="flex items-center gap-md">

@@ -63,7 +63,7 @@ export const ConnectSpotifyModal: React.FC<ConnectSpotifyModalProps> = ({
       }}
       aria-labelledby="connect-modal-title"
       aria-describedby="connect-modal-desc"
-      className="m-auto rounded-md bg-surface-container border border-outline-variant p-2xl max-w-md w-[calc(100%-2rem)] text-on-surface backdrop:bg-surface/80"
+      className="m-auto rounded-md bg-surface-container border border-outline-variant p-lg sm:p-2xl max-w-md w-[calc(100%-2rem)] max-h-[90dvh] overflow-y-auto text-on-surface backdrop:bg-surface/80"
     >
       <header className="flex items-start justify-between gap-md mb-lg">
         <div className="flex items-center gap-md">

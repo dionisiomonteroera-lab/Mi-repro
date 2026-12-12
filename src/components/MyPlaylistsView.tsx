@@ -34,8 +34,8 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
 
   if (playlists.length === 0) {
     return (
-      <main className="flex-1 flex flex-col px-lg md:px-2xl py-2xl gap-2xl overflow-y-auto">
-        <div className="flex flex-col gap-xs">
+      <main className="flex-1 min-h-0 overflow-y-auto px-lg md:px-2xl py-lg md:py-2xl">
+        <div className="w-full max-w-6xl mx-auto flex flex-col gap-xs">
           <h1 className="font-headline text-headline-lg text-on-surface">My Playlists</h1>
           <p className="font-body text-body-md text-on-surface-variant">
             No playlists found in this Spotify account yet.
@@ -57,184 +57,191 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
   });
 
   return (
-    <main className="flex-1 flex flex-col px-lg md:px-2xl py-2xl gap-2xl overflow-y-auto">
-      {/* Page Title & Filter Row */}
-      <div className="flex flex-wrap items-end justify-between gap-lg">
-        <div className="flex flex-col gap-xs">
-          <h1 className="font-headline text-headline-lg text-on-surface">My Playlists</h1>
-          <p className="font-body text-body-md text-on-surface-variant">
-            {playlists.length} synced collections · {totalTracks} total tracks
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-sm">
-          {FILTER_OPTIONS.map((opt) => {
-            const active = filter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setFilter(opt.id)}
-                className={`px-lg py-xs rounded-full font-label text-label-md transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-oxford-blue text-on-oxford-blue'
-                    : 'bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-                }`}
-              >
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Featured / Active Playlist Spotlight Card */}
-      <section
-        aria-labelledby="featured-playlist-title"
-        className="rounded-md bg-surface-container border border-outline-variant p-xl grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-2xl items-center"
-      >
-        <ArtworkImage
-          src={featuredPlaylist.cover}
-          alt={`${featuredPlaylist.title} cover`}
-          className="w-48 h-48 rounded-md object-cover border border-outline-variant"
-          style={{ boxShadow: '0 20px 44px -12px rgba(0, 0, 0, 0.75)' }}
-        />
-
-        <div className="flex flex-col gap-lg min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-md">
-            <div className="flex flex-col gap-xs">
-              <span className="font-label text-label-sm uppercase tracking-wider text-secondary">
-                Active Playlist
-              </span>
-              <h2 id="featured-playlist-title" className="font-headline text-headline-md text-on-surface">
-                {featuredPlaylist.title}
-              </h2>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                {featuredPlaylist.description} · {featuredPlaylist.trackCount} tracks
-                {featuredPlaylist.durationLabel &&
-                !featuredPlaylist.durationLabel.includes('tracks')
-                  ? ` · ${featuredPlaylist.durationLabel}`
-                  : ''}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onPlayPlaylist(featuredPlaylist.id)}
-              className="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change shrink-0 cursor-pointer"
-            >
-              <span
-                className="material-symbols-outlined text-title-lg"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-                aria-hidden="true"
-              >
-                play_arrow
-              </span>
-              <span className="font-label text-label-lg">Play Playlist</span>
-            </button>
+    <main className="flex-1 min-h-0 overflow-y-auto px-lg md:px-2xl py-lg md:py-2xl">
+      <div className="w-full max-w-6xl mx-auto flex flex-col gap-xl md:gap-2xl">
+        {/* Page Title & Filter Row */}
+        <div className="flex flex-wrap items-end justify-between gap-lg">
+          <div className="flex flex-col gap-xs">
+            <h1 className="font-headline text-headline-lg text-on-surface">My Playlists</h1>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {playlists.length} synced collections · {totalTracks} total tracks
+            </p>
           </div>
 
-          {/* Compact 3-Track Preview List */}
-          <div className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-sm">
-            {featuredPlaylist.tracks.length === 0 ? (
-              <div className="py-md font-body text-body-sm text-on-surface-variant">
-                Loading playlist tracks...
-              </div>
-            ) : (
-              featuredPlaylist.tracks.slice(0, 3).map((track, idx) => {
-                const isCurrent = track.id === currentTrackId;
-                const numLabel = `0${idx + 1}`;
-                return (
-                  <div
-                    key={track.id}
-                    className="py-sm flex items-center justify-between gap-md group rounded-sm px-xs -mx-xs hover:bg-surface-container-high transition-colors duration-state-change"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onPlayTrack(track, featuredPlaylist.id)}
-                      className="flex items-center gap-md min-w-0 flex-1 text-left cursor-pointer"
-                    >
-                      <span
-                        className={`font-mono text-mono-sm tabular-nums w-5 shrink-0 ${
-                          isCurrent ? 'text-on-primary-container' : 'text-outline'
-                        }`}
-                      >
-                        {isCurrent && isPlaying ? '▶' : numLabel}
-                      </span>
-                      <span
-                        className={`font-label text-label-lg truncate ${
-                          isCurrent ? 'text-on-primary-container' : 'text-on-surface'
-                        }`}
-                      >
-                        {track.title}
-                      </span>
-                      <span className="font-body text-body-sm text-on-surface-variant truncate">
-                        {track.artist}
-                      </span>
-                    </button>
+          <div className="flex flex-wrap items-center gap-sm">
+            {FILTER_OPTIONS.map((opt) => {
+              const active = filter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setFilter(opt.id)}
+                  className={`px-lg py-xs rounded-full font-label text-label-md transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-oxford-blue text-on-oxford-blue'
+                      : 'bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-                    <div className="flex items-center gap-sm shrink-0">
+        {/* Featured / Active Playlist Spotlight Card */}
+        <section
+          aria-labelledby="featured-playlist-title"
+          className="rounded-md bg-surface-container border border-outline-variant p-lg md:p-xl grid grid-cols-1 md:grid-cols-[176px_1fr] lg:grid-cols-[200px_1fr] gap-lg md:gap-2xl items-center"
+        >
+          <ArtworkImage
+            src={featuredPlaylist.cover}
+            alt={`${featuredPlaylist.title} cover`}
+            className="w-40 h-40 md:w-44 md:h-44 lg:w-48 lg:h-48 mx-auto md:mx-0 rounded-md object-cover border border-outline-variant shrink-0"
+            style={{ boxShadow: '0 20px 44px -12px rgba(0, 0, 0, 0.75)' }}
+          />
+
+          <div className="flex flex-col gap-lg min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-md">
+              <div className="flex flex-col gap-xs min-w-0 flex-1">
+                <span className="font-label text-label-sm uppercase tracking-wider text-secondary">
+                  Active Playlist
+                </span>
+                <h2
+                  id="featured-playlist-title"
+                  className="font-headline text-headline-md text-on-surface truncate"
+                >
+                  {featuredPlaylist.title}
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  {featuredPlaylist.description} · {featuredPlaylist.trackCount} tracks
+                  {featuredPlaylist.durationLabel &&
+                  !featuredPlaylist.durationLabel.includes('tracks')
+                    ? ` · ${featuredPlaylist.durationLabel}`
+                    : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onPlayPlaylist(featuredPlaylist.id)}
+                className="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change shrink-0 cursor-pointer"
+              >
+                <span
+                  className="material-symbols-outlined text-title-lg"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                  aria-hidden="true"
+                >
+                  play_arrow
+                </span>
+                <span className="font-label text-label-lg whitespace-nowrap">Play Playlist</span>
+              </button>
+            </div>
+
+            {/* Compact 3-Track Preview List */}
+            <div className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-sm">
+              {featuredPlaylist.tracks.length === 0 ? (
+                <div className="py-md font-body text-body-sm text-on-surface-variant">
+                  Loading playlist tracks...
+                </div>
+              ) : (
+                featuredPlaylist.tracks.slice(0, 3).map((track, idx) => {
+                  const isCurrent = track.id === currentTrackId;
+                  const numLabel = `0${idx + 1}`;
+                  return (
+                    <div
+                      key={track.id}
+                      className="py-sm flex items-center justify-between gap-md group rounded-sm px-xs -mx-xs hover:bg-surface-container-high transition-colors duration-state-change"
+                    >
                       <button
                         type="button"
-                        onClick={() => onAddToQueue(track)}
-                        aria-label={`Add ${track.title} to queue`}
-                        title="Add to queue"
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-opacity duration-state-change cursor-pointer"
+                        onClick={() => onPlayTrack(track, featuredPlaylist.id)}
+                        className="flex items-center gap-md min-w-0 flex-1 text-left cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                          add_to_queue
+                        <span
+                          className={`font-mono text-mono-sm tabular-nums w-5 shrink-0 ${
+                            isCurrent ? 'text-on-primary-container' : 'text-outline'
+                          }`}
+                        >
+                          {isCurrent && isPlaying ? '▶' : numLabel}
+                        </span>
+                        <span
+                          className={`font-label text-label-lg truncate ${
+                            isCurrent ? 'text-on-primary-container' : 'text-on-surface'
+                          }`}
+                        >
+                          {track.title}
+                        </span>
+                        <span className="hidden sm:inline font-body text-body-sm text-on-surface-variant truncate">
+                          {track.artist}
                         </span>
                       </button>
-                      <span className="font-mono text-mono-sm text-outline tabular-nums">
-                        {formatDuration(track.durationSec)}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section>
 
-      {/* 4-Column Playlist Collection Grid */}
-      <section aria-label="More playlists" className="flex flex-col gap-lg">
-        <h2 className="font-title text-title-lg text-on-surface">
-          {filter === 'all'
-            ? 'Synced Collections'
-            : filter === 'recent'
-            ? 'Recently Played Collections'
-            : 'Collections Created by You'}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
-          {gridPlaylists.map((playlist) => (
-            <button
-              key={playlist.id}
-              type="button"
-              onClick={() => onSelectFeaturedPlaylist(playlist.id)}
-              className={`h-full text-left rounded-md bg-surface-container border p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer ${
-                playlist.id === featuredPlaylist.id
-                  ? 'border-secondary bg-surface-container-high'
-                  : 'border-outline-variant'
-              }`}
-            >
-              <ArtworkImage
-                src={playlist.cover}
-                alt={`${playlist.title} cover`}
-                className="w-full aspect-square rounded-sm object-cover border border-outline-variant"
-              />
-              <div className="flex flex-col gap-xs">
-                <span className="font-title text-title-md text-on-surface">{playlist.title}</span>
-                <span className="font-body text-body-sm text-on-surface-variant line-clamp-2">
-                  {playlist.description}
-                </span>
-                <span className="font-mono text-mono-sm text-outline tabular-nums mt-xs">
-                  {playlist.shortMeta}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
+                      <div className="flex items-center gap-sm shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onAddToQueue(track)}
+                          aria-label={`Add ${track.title} to queue`}
+                          title="Add to queue"
+                          className="opacity-70 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-opacity duration-state-change cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                            add_to_queue
+                          </span>
+                        </button>
+                        <span className="font-mono text-mono-sm text-outline tabular-nums">
+                          {formatDuration(track.durationSec)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Responsive Playlist Collection Grid */}
+        <section aria-label="More playlists" className="flex flex-col gap-lg">
+          <h2 className="font-title text-title-lg text-on-surface">
+            {filter === 'all'
+              ? 'Synced Collections'
+              : filter === 'recent'
+              ? 'Recently Played Collections'
+              : 'Collections Created by You'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md md:gap-lg items-stretch">
+            {gridPlaylists.map((playlist) => (
+              <button
+                key={playlist.id}
+                type="button"
+                onClick={() => onSelectFeaturedPlaylist(playlist.id)}
+                className={`h-full text-left rounded-md bg-surface-container border p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer ${
+                  playlist.id === featuredPlaylist.id
+                    ? 'border-secondary bg-surface-container-high'
+                    : 'border-outline-variant'
+                }`}
+              >
+                <ArtworkImage
+                  src={playlist.cover}
+                  alt={`${playlist.title} cover`}
+                  className="w-full aspect-square rounded-sm object-cover border border-outline-variant"
+                />
+                <div className="flex flex-col gap-xs min-w-0">
+                  <span className="font-title text-title-md text-on-surface truncate">
+                    {playlist.title}
+                  </span>
+                  <span className="font-body text-body-sm text-on-surface-variant line-clamp-2">
+                    {playlist.description}
+                  </span>
+                  <span className="font-mono text-mono-sm text-outline tabular-nums mt-xs">
+                    {playlist.shortMeta}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
     </main>
   );
 };
