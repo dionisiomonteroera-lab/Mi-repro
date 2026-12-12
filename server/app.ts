@@ -668,7 +668,10 @@ export function createApp(): express.Express {
       }
       if (resp.status === 404 || /no active device/i.test(message)) {
         message =
-          'No active Spotify device found — open Spotify on your phone, desktop app, or open.spotify.com and press play once so it appears in the device selector below.';
+          'No active Spotify device found — open Spotify on your phone, desktop app, or open.spotify.com and press play once, then click Refresh next to the device selector.';
+      } else if (resp.status === 403 && /premium/i.test(message)) {
+        message =
+          'Spotify requires a Spotify Premium account to control playback remotely via the Web API.';
       }
       res.status(resp.status).json({ error: message });
     } catch {
@@ -695,12 +698,37 @@ export function createApp(): express.Express {
         ? `?device_id=${encodeURIComponent(deviceId)}`
         : '';
 
-    return handleSpotifyMutation(req, res, (token) =>
-      spotifyFetch(token, `/me/player/play${deviceQuery}`, {
+    return handleSpotifyMutation(req, res, async (token) => {
+      const firstResp = await spotifyFetch(token, `/me/player/play${deviceQuery}`, {
         method: 'PUT',
         body: Object.keys(body).length > 0 ? JSON.stringify(body) : undefined,
-      }),
-    );
+      });
+
+      if (firstResp.status === 404 && !deviceQuery) {
+        const devicesResp = await spotifyFetch(token, '/me/player/devices');
+        if (devicesResp.ok) {
+          const devicesJson = (await devicesResp.json()) as {
+            devices?: Array<{ id: string | null; is_active: boolean; is_restricted?: boolean }>;
+          };
+          const available = (devicesJson.devices || []).filter(
+            (d) => Boolean(d.id) && !d.is_restricted,
+          );
+          const fallbackDevice = available.find((d) => d.is_active) || available[0];
+          if (fallbackDevice?.id) {
+            return spotifyFetch(
+              token,
+              `/me/player/play?device_id=${encodeURIComponent(fallbackDevice.id)}`,
+              {
+                method: 'PUT',
+                body: Object.keys(body).length > 0 ? JSON.stringify(body) : undefined,
+              },
+            );
+          }
+        }
+      }
+
+      return firstResp;
+    });
   });
 
   app.post('/api/spotify/pause', (req, res) =>

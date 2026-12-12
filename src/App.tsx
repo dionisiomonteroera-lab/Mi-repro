@@ -263,39 +263,54 @@ export default function App() {
     checkAuthStatus();
   }, [checkAuthStatus]);
 
+  const refreshSpotifyPlayback = useCallback(async () => {
+    try {
+      const res = await fetch('/api/spotify/playback', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        playback: SpotifyOverviewPayload['playback'];
+        devices: PlaybackDevice[];
+      };
+      setSpotifyDevices(data.devices);
+
+      if (data.devices.length > 0) {
+        setSelectedDevice((prev) => {
+          if (prev && data.devices.some((d) => d.id === prev)) return prev;
+          const nextDev = data.devices.find((d) => d.isActive) || data.devices[0];
+          return nextDev ? nextDev.id : '';
+        });
+        setSpotifyNotice((prev) =>
+          prev && /no active spotify device/i.test(prev) ? null : prev
+        );
+      } else {
+        setSelectedDevice('');
+      }
+
+      if (data.playback) {
+        setIsPlaying(data.playback.isPlaying);
+        setCurrentSec(data.playback.progressSec);
+        setIsShuffle(data.playback.shuffle);
+        setRepeatMode(data.playback.repeat);
+        if (data.playback.deviceId) {
+          setSelectedDevice(data.playback.deviceId);
+        }
+        if (data.playback.track) {
+          setSpotifyCurrentTrack(data.playback.track);
+          setCurrentTrackId(data.playback.track.id);
+        }
+      }
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, []);
+
   // Poll real Spotify playback every 5s while connected
   useEffect(() => {
     if (authMode !== 'connected') return;
 
-    const timer = window.setInterval(async () => {
-      try {
-        const res = await fetch('/api/spotify/playback', { credentials: 'include' });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          playback: SpotifyOverviewPayload['playback'];
-          devices: PlaybackDevice[];
-        };
-        setSpotifyDevices(data.devices);
-        if (data.playback) {
-          setIsPlaying(data.playback.isPlaying);
-          setCurrentSec(data.playback.progressSec);
-          setIsShuffle(data.playback.shuffle);
-          setRepeatMode(data.playback.repeat);
-          if (data.playback.deviceId) {
-            setSelectedDevice(data.playback.deviceId);
-          }
-          if (data.playback.track) {
-            setSpotifyCurrentTrack(data.playback.track);
-            setCurrentTrackId(data.playback.track.id);
-          }
-        }
-      } catch {
-        // Ignore transient poll errors
-      }
-    }, 5000);
-
+    const timer = window.setInterval(refreshSpotifyPlayback, 5000);
     return () => window.clearInterval(timer);
-  }, [authMode]);
+  }, [authMode, refreshSpotifyPlayback]);
 
   const activePlaylistsList =
     authMode === 'connected' && spotifyPlaylists.length > 0 ? spotifyPlaylists : PLAYLISTS;
@@ -737,24 +752,36 @@ export default function App() {
         {spotifyNotice && (
           <div
             role="status"
-            className="px-4 md:px-8 py-2 bg-surface-container-high border-b border-outline-variant flex items-center justify-between gap-3 shrink-0"
+            className="px-4 md:px-8 py-2 bg-surface-container-high border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 shrink-0"
           >
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <span className="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">
                 info
               </span>
-              <span className="font-body text-body-sm text-on-surface truncate">
+              <span className="font-body text-body-sm text-on-surface">
                 {spotifyNotice}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setSpotifyNotice(null)}
-              aria-label="Dismiss message"
-              className="text-on-surface-variant hover:text-on-surface text-label-sm font-label shrink-0 cursor-pointer"
-            >
-              Dismiss
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              {authMode === 'connected' && spotifyDevices.length === 0 && (
+                <a
+                  href="https://open.spotify.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-secondary hover:text-on-surface text-label-sm font-label underline shrink-0"
+                >
+                  Open Spotify Web
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setSpotifyNotice(null)}
+                aria-label="Dismiss message"
+                className="text-on-surface-variant hover:text-on-surface text-label-sm font-label shrink-0 cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
 
@@ -826,6 +853,7 @@ export default function App() {
           devices={activeDevicesList}
           selectedDevice={selectedDevice}
           onSelectDevice={handleSelectDevice}
+          onRefreshDevices={authMode === 'connected' ? refreshSpotifyPlayback : undefined}
           volume={volume}
           isMuted={isMuted}
           onChangeVolume={handleChangeVolume}

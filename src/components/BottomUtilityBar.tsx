@@ -5,6 +5,7 @@ interface BottomUtilityBarProps {
   devices: PlaybackDevice[];
   selectedDevice: PlaybackDeviceId;
   onSelectDevice: (device: PlaybackDeviceId) => void;
+  onRefreshDevices?: () => void;
   volume: number;
   isMuted: boolean;
   onChangeVolume: (vol: number) => void;
@@ -18,6 +19,7 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
   devices,
   selectedDevice,
   onSelectDevice,
+  onRefreshDevices,
   volume,
   isMuted,
   onChangeVolume,
@@ -62,6 +64,19 @@ export const BottomUtilityBar: React.FC<BottomUtilityBarProps> = ({
             })
           )}
         </select>
+        {onRefreshDevices && (
+          <button
+            type="button"
+            onClick={onRefreshDevices}
+            aria-label="Refresh Spotify devices"
+            title="Refresh Spotify devices"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer shrink-0"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              refresh
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Volume Slider & Queue Toggle */}
