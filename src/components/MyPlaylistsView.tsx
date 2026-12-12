@@ -8,6 +8,9 @@ interface MyPlaylistsViewProps {
   featuredPlaylistId: string;
   currentTrackId: string;
   isPlaying: boolean;
+  isLoadingTracks?: boolean;
+  tracksError?: string | null;
+  onRetryTracks?: () => void;
   onSelectFeaturedPlaylist: (playlistId: string) => void;
   onPlayPlaylist: (playlistId: string) => void;
   onPlayTrack: (track: Track, playlistId: string) => void;
@@ -25,6 +28,9 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
   featuredPlaylistId,
   currentTrackId,
   isPlaying,
+  isLoadingTracks = false,
+  tracksError = null,
+  onRetryTracks,
   onSelectFeaturedPlaylist,
   onPlayPlaylist,
   onPlayTrack,
@@ -140,9 +146,30 @@ export const MyPlaylistsView: React.FC<MyPlaylistsViewProps> = ({
             {/* Compact 3-Track Preview List */}
             <div className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-2">
               {featuredPlaylist.tracks.length === 0 ? (
-                <div className="py-3 font-body text-body-sm text-on-surface-variant">
-                  Loading playlist tracks...
-                </div>
+                isLoadingTracks ? (
+                  <div className="py-3 font-body text-body-sm text-on-surface-variant">
+                    Loading playlist tracks...
+                  </div>
+                ) : tracksError ? (
+                  <div className="py-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      {tracksError}
+                    </span>
+                    {onRetryTracks && (
+                      <button
+                        type="button"
+                        onClick={onRetryTracks}
+                        className="px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface hover:border-secondary cursor-pointer"
+                      >
+                        Retry
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="py-3 font-body text-body-sm text-on-surface-variant">
+                    No playable tracks found in this playlist.
+                  </div>
+                )
               ) : (
                 featuredPlaylist.tracks.slice(0, 3).map((track, idx) => {
                   const isCurrent = track.id === currentTrackId;

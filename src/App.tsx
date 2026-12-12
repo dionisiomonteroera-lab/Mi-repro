@@ -102,22 +102,55 @@ export default function App() {
   const [queueOpen, setQueueOpen] = useState<boolean>(false);
   const [connectModalOpen, setConnectModalOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [loadingPlaylistIds, setLoadingPlaylistIds] = useState<Record<string, boolean>>({});
+  const [playlistErrors, setPlaylistErrors] = useState<Record<string, string>>({});
 
   const loadPlaylistTracks = useCallback(async (playlistId: string): Promise<Track[] | null> => {
+    setLoadingPlaylistIds((prev) => ({ ...prev, [playlistId]: true }));
+    setPlaylistErrors((prev) => {
+      if (!prev[playlistId]) return prev;
+      const next = { ...prev };
+      delete next[playlistId];
+      return next;
+    });
     try {
       const res = await fetch(
         `/api/spotify/playlist/${encodeURIComponent(playlistId)}/tracks`,
         { credentials: 'include' }
       );
-      if (!res.ok) return null;
-      const data = (await res.json()) as { tracks?: Track[] };
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setPlaylistErrors((prev) => ({
+          ...prev,
+          [playlistId]: errData.error || `Failed to load playlist tracks (HTTP ${res.status}).`,
+        }));
+        return null;
+      }
+      const data = (await res.json()) as { tracks?: Track[]; total?: number };
       if (!data.tracks) return null;
       setSpotifyPlaylists((prev) =>
-        prev.map((pl) => (pl.id === playlistId ? { ...pl, tracks: data.tracks! } : pl))
+        prev.map((pl) => {
+          if (pl.id !== playlistId) return pl;
+          const nextCount =
+            typeof data.total === 'number' && data.total > 0 ? data.total : data.tracks!.length;
+          return {
+            ...pl,
+            trackCount: pl.trackCount > 0 ? pl.trackCount : nextCount,
+            durationLabel: `${pl.trackCount > 0 ? pl.trackCount : nextCount} tracks`,
+            shortMeta: `${pl.trackCount > 0 ? pl.trackCount : nextCount} TRACKS`,
+            tracks: data.tracks!,
+          };
+        })
       );
       return data.tracks;
     } catch {
+      setPlaylistErrors((prev) => ({
+        ...prev,
+        [playlistId]: 'Network error while loading playlist tracks.',
+      }));
       return null;
+    } finally {
+      setLoadingPlaylistIds((prev) => ({ ...prev, [playlistId]: false }));
     }
   }, []);
 
@@ -140,10 +173,14 @@ export default function App() {
       let firstTracksPromise: Promise<Track[] | null> | null = null;
       if (data.playlists.length > 0) {
         setSpotifyPlaylists(data.playlists);
-        const firstId = data.playlists[0].id;
-        setActivePlaylistId(firstId);
-        setFeaturedPlaylistId(firstId);
-        firstTracksPromise = loadPlaylistTracks(firstId);
+        const preferred =
+          data.playlists.find((p) => p.isCreatedByUser && p.trackCount > 0) ||
+          data.playlists.find((p) => p.isCreatedByUser) ||
+          data.playlists.find((p) => p.trackCount > 0) ||
+          data.playlists[0];
+        setActivePlaylistId(preferred.id);
+        setFeaturedPlaylistId(preferred.id);
+        firstTracksPromise = loadPlaylistTracks(preferred.id);
       }
 
       setSpotifyLikedTracks(data.likedTracks);
@@ -745,6 +782,9 @@ export default function App() {
             featuredPlaylistId={featuredPlaylistId}
             currentTrackId={currentTrack.id}
             isPlaying={isPlaying}
+            isLoadingTracks={Boolean(loadingPlaylistIds[featuredPlaylistId])}
+            tracksError={playlistErrors[featuredPlaylistId] || null}
+            onRetryTracks={() => loadPlaylistTracks(featuredPlaylistId)}
             onSelectFeaturedPlaylist={handleSelectFeaturedPlaylist}
             onPlayPlaylist={handlePlayPlaylist}
             onPlayTrack={(track, pid) => startTrack(track, pid, 0)}

@@ -348,7 +348,8 @@ export function createApp(): express.Express {
     }
 
     try {
-      const [playlistsResp, likedResp, devicesResp, playerResp] = await Promise.all([
+      const [meResp, playlistsResp, likedResp, devicesResp, playerResp] = await Promise.all([
+        spotifyFetch(token, '/me'),
         spotifyFetch(token, '/me/playlists?limit=20'),
         spotifyFetch(token, '/me/tracks?limit=30'),
         spotifyFetch(token, '/me/player/devices'),
@@ -369,6 +370,9 @@ export function createApp(): express.Express {
         return;
       }
 
+      const meJson = meResp.ok ? ((await meResp.json()) as { id?: string }) : {};
+      const currentUserId = meJson.id || '';
+
       const playlistsJson = playlistsResp.ok
         ? ((await playlistsResp.json()) as {
             items?: Array<{
@@ -376,15 +380,17 @@ export function createApp(): express.Express {
               name: string;
               description?: string;
               uri: string;
+              owner?: { id?: string };
               images?: { url: string }[];
-              tracks?: { total: number };
+              tracks?: { total?: number };
+              items?: { total?: number };
             }>;
           })
         : { items: [] };
 
       const likedJson = likedResp.ok
         ? ((await likedResp.json()) as {
-            items?: Array<{ track?: Record<string, unknown> }>;
+            items?: Array<{ track?: Record<string, unknown>; item?: Record<string, unknown> }>;
           })
         : { items: [] };
 
@@ -421,22 +427,26 @@ export function createApp(): express.Express {
         };
       }
 
-      const mappedPlaylists = (playlistsJson.items || []).map((pl) => ({
-        id: pl.id,
-        uri: pl.uri,
-        title: pl.name,
-        description: pl.description || 'Synced Spotify playlist',
-        trackCount: pl.tracks?.total ?? 0,
-        durationLabel: `${pl.tracks?.total ?? 0} tracks`,
-        shortMeta: `${pl.tracks?.total ?? 0} TRACKS`,
-        cover: pl.images?.[0]?.url || '',
-        isRecent: true,
-        isCreatedByUser: true,
-        tracks: [],
-      }));
+      const mappedPlaylists = (playlistsJson.items || []).map((pl) => {
+        const total = pl.items?.total ?? pl.tracks?.total ?? 0;
+        const owned = currentUserId ? pl.owner?.id === currentUserId : true;
+        return {
+          id: pl.id,
+          uri: pl.uri,
+          title: pl.name,
+          description: pl.description || 'Synced Spotify playlist',
+          trackCount: total,
+          durationLabel: `${total} tracks`,
+          shortMeta: `${total} TRACKS`,
+          cover: pl.images?.[0]?.url || '',
+          isRecent: true,
+          isCreatedByUser: owned,
+          tracks: [],
+        };
+      });
 
       const mappedLiked = (likedJson.items || [])
-        .map((entry) => entry.track)
+        .map((entry) => entry.item || entry.track)
         .filter((t): t is Record<string, unknown> => Boolean(t && t['id']))
         .map((t) => mapSpotifyTrack(t, 'liked-songs'));
 
@@ -475,19 +485,30 @@ export function createApp(): express.Express {
     }
 
     try {
-      const resp = await spotifyFetch(token, `/playlists/${playlistId}/tracks?limit=50`);
+      let resp = await spotifyFetch(token, `/playlists/${playlistId}/items?limit=50`);
+      if (resp.status === 404 || resp.status === 400) {
+        resp = await spotifyFetch(token, `/playlists/${playlistId}/tracks?limit=50`);
+      }
       if (!resp.ok) {
-        res.status(resp.status).json({ error: 'Failed to fetch playlist tracks' });
+        const message =
+          resp.status === 403
+            ? 'Spotify Development Mode only allows reading tracks for playlists you own or collaborate on. Select one of your created playlists or open Liked Songs.'
+            : `Failed to fetch playlist tracks (HTTP ${resp.status}).`;
+        res.status(resp.status).json({ error: message });
         return;
       }
       const data = (await resp.json()) as {
-        items?: Array<{ track?: Record<string, unknown> | null }>;
+        total?: number;
+        items?: Array<{
+          item?: Record<string, unknown> | null;
+          track?: Record<string, unknown> | null;
+        }>;
       };
       const tracks = (data.items || [])
-        .map((i) => i.track)
+        .map((i) => i.item || i.track)
         .filter((t): t is Record<string, unknown> => Boolean(t && t['id']))
         .map((t) => mapSpotifyTrack(t, playlistId));
-      res.json({ tracks });
+      res.json({ tracks, total: typeof data.total === 'number' ? data.total : tracks.length });
     } catch {
       res.status(500).json({ error: 'Failed to fetch playlist tracks' });
     }
@@ -570,7 +591,7 @@ export function createApp(): express.Express {
     try {
       const resp = await spotifyFetch(
         token,
-        `/search?q=${encodeURIComponent(q.slice(0, 100))}&type=track,playlist&limit=15`,
+        `/search?q=${encodeURIComponent(q.slice(0, 100))}&type=track,playlist&limit=10`,
       );
       if (!resp.ok) {
         res.status(resp.status).json({ error: 'Search failed' });
@@ -585,7 +606,8 @@ export function createApp(): express.Express {
             description?: string;
             uri: string;
             images?: { url: string }[];
-            tracks?: { total: number };
+            tracks?: { total?: number };
+            items?: { total?: number };
           } | null>;
         };
       };
@@ -594,19 +616,22 @@ export function createApp(): express.Express {
         tracks: (data.tracks?.items || []).map((t) => mapSpotifyTrack(t)),
         playlists: (data.playlists?.items || [])
           .filter((p): p is NonNullable<typeof p> => Boolean(p && p.id))
-          .map((pl) => ({
-            id: pl.id,
-            uri: pl.uri,
-            title: pl.name,
-            description: pl.description || 'Spotify playlist',
-            trackCount: pl.tracks?.total ?? 0,
-            durationLabel: `${pl.tracks?.total ?? 0} tracks`,
-            shortMeta: `${pl.tracks?.total ?? 0} TRACKS`,
-            cover: pl.images?.[0]?.url || '',
-            isRecent: false,
-            isCreatedByUser: false,
-            tracks: [],
-          })),
+          .map((pl) => {
+            const total = pl.items?.total ?? pl.tracks?.total ?? 0;
+            return {
+              id: pl.id,
+              uri: pl.uri,
+              title: pl.name,
+              description: pl.description || 'Spotify playlist',
+              trackCount: total,
+              durationLabel: `${total} tracks`,
+              shortMeta: `${total} TRACKS`,
+              cover: pl.images?.[0]?.url || '',
+              isRecent: false,
+              isCreatedByUser: false,
+              tracks: [],
+            };
+          }),
       });
     } catch {
       res.status(500).json({ error: 'Search failed' });
@@ -640,6 +665,10 @@ export function createApp(): express.Express {
         if (errJson.error?.message) message = errJson.error.message;
       } catch {
         // Ignore parse error
+      }
+      if (resp.status === 404 || /no active device/i.test(message)) {
+        message =
+          'No active Spotify device found — open Spotify on your phone, desktop app, or open.spotify.com and press play once so it appears in the device selector below.';
       }
       res.status(resp.status).json({ error: message });
     } catch {
@@ -760,9 +789,19 @@ export function createApp(): express.Express {
       res.status(400).json({ error: 'Invalid track ID' });
       return;
     }
-    return handleSpotifyMutation(req, res, (token) =>
-      spotifyFetch(token, `/me/tracks?ids=${encodeURIComponent(trackId)}`, { method: 'PUT' }),
-    );
+    return handleSpotifyMutation(req, res, async (token) => {
+      const resp = await spotifyFetch(
+        token,
+        `/me/library?uris=${encodeURIComponent(`spotify:track:${trackId}`)}`,
+        { method: 'PUT' },
+      );
+      if (resp.status === 404) {
+        return spotifyFetch(token, `/me/tracks?ids=${encodeURIComponent(trackId)}`, {
+          method: 'PUT',
+        });
+      }
+      return resp;
+    });
   });
 
   app.delete('/api/spotify/library/like', (req, res) => {
@@ -771,9 +810,19 @@ export function createApp(): express.Express {
       res.status(400).json({ error: 'Invalid track ID' });
       return;
     }
-    return handleSpotifyMutation(req, res, (token) =>
-      spotifyFetch(token, `/me/tracks?ids=${encodeURIComponent(trackId)}`, { method: 'DELETE' }),
-    );
+    return handleSpotifyMutation(req, res, async (token) => {
+      const resp = await spotifyFetch(
+        token,
+        `/me/library?uris=${encodeURIComponent(`spotify:track:${trackId}`)}`,
+        { method: 'DELETE' },
+      );
+      if (resp.status === 404) {
+        return spotifyFetch(token, `/me/tracks?ids=${encodeURIComponent(trackId)}`, {
+          method: 'DELETE',
+        });
+      }
+      return resp;
+    });
   });
 
   return app;
