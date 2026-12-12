@@ -1,0 +1,194 @@
+import React, { useState } from 'react';
+import { useSpotifyOAuth } from '../lib/oauthOrigin';
+
+interface ConnectOnboardingViewProps {
+  onSpotifyConnected: () => void;
+  onContinueDemo: () => void;
+}
+
+export const ConnectOnboardingView: React.FC<ConnectOnboardingViewProps> = ({
+  onSpotifyConnected,
+  onContinueDemo,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const { connecting, error, needsSetup, redirectUri, startOAuth } = useSpotifyOAuth({
+    onSuccess: onSpotifyConnected,
+  });
+
+  const handleCopyUri = async () => {
+    try {
+      await navigator.clipboard.writeText(redirectUri);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex bg-surface relative">
+      {/* Left Sidebar (260px) — Unauthenticated State */}
+      <aside className="hidden md:flex w-sidebar-width shrink-0 bg-surface-container border-r border-outline-variant flex-col justify-between">
+        <div className="flex flex-col gap-xl p-lg">
+          <div className="flex items-center gap-md pb-lg border-b border-outline-variant">
+            <div className="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-title-lg text-outline" aria-hidden="true">
+                person
+              </span>
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="font-title text-title-md text-on-surface truncate">Guest Listener</span>
+              <span className="font-label text-label-sm text-outline">Not Connected</span>
+            </div>
+          </div>
+
+          <nav aria-label="Main navigation" className="flex flex-col gap-xs">
+            <span className="flex items-center gap-md px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                graphic_eq
+              </span>
+              <span className="font-label text-label-lg">Now Playing</span>
+            </span>
+            <span className="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                library_music
+              </span>
+              <span className="font-label text-label-lg">My Playlists</span>
+            </span>
+            <span className="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                favorite
+              </span>
+              <span className="font-label text-label-lg">Liked Songs</span>
+            </span>
+            <span className="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                search
+              </span>
+              <span className="font-label text-label-lg">Search</span>
+            </span>
+          </nav>
+        </div>
+
+        <div className="px-lg py-md border-t border-outline-variant">
+          <span className="font-label text-label-md text-outline">Web API v1</span>
+        </div>
+      </aside>
+
+      {/* Main Central Stage with Onboarding Card */}
+      <main className="flex-1 flex items-center justify-center p-lg md:p-2xl bg-surface">
+        <section
+          aria-labelledby="onboarding-title"
+          aria-describedby="onboarding-desc"
+          className="rounded-md bg-surface-container border border-outline-variant p-xl md:p-2xl max-w-md w-full flex flex-col gap-xl"
+          style={{ boxShadow: '0 28px 64px -16px rgba(0, 0, 0, 0.85)' }}
+        >
+          <div className="flex items-center gap-md">
+            <div className="w-12 h-12 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                podcasts
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-label text-label-sm uppercase tracking-wider text-secondary">
+                Spotify Web API
+              </span>
+              <h1 id="onboarding-title" className="font-headline text-headline-md text-on-surface">
+                Connect with Spotify
+              </h1>
+            </div>
+          </div>
+
+          <p id="onboarding-desc" className="font-body text-body-md text-on-surface-variant text-pretty">
+            Sign in with your Spotify account to stream playback metadata, switch active listening devices, and manage your queue.
+          </p>
+
+          <div className="flex flex-col gap-md py-lg border-y border-outline-variant">
+            <div className="flex items-center gap-md">
+              <span className="material-symbols-outlined text-title-lg text-success" aria-hidden="true">
+                check_circle
+              </span>
+              <span className="font-body text-body-sm text-on-surface">
+                Sync active playback &amp; high-res album artwork
+              </span>
+            </div>
+            <div className="flex items-center gap-md">
+              <span className="material-symbols-outlined text-title-lg text-success" aria-hidden="true">
+                check_circle
+              </span>
+              <span className="font-body text-body-sm text-on-surface">
+                Switch between Desktop PC, Phone &amp; Speakers
+              </span>
+            </div>
+            <div className="flex items-center gap-md">
+              <span className="material-symbols-outlined text-title-lg text-success" aria-hidden="true">
+                check_circle
+              </span>
+              <span className="font-body text-body-sm text-on-surface">
+                Load your personal playlists and liked tracks
+              </span>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-md bg-surface-container-high border border-outline-variant p-md flex flex-col gap-sm"
+            >
+              <div className="flex items-start gap-sm">
+                <span className="material-symbols-outlined text-title-lg text-error shrink-0" aria-hidden="true">
+                  error
+                </span>
+                <p className="font-body text-body-sm text-on-surface">{error}</p>
+              </div>
+
+              {needsSetup && (
+                <div className="flex flex-col gap-xs pt-xs border-t border-outline-variant">
+                  <span className="font-label text-label-sm text-secondary">
+                    Add this Redirect URI in your Spotify Developer Dashboard, then set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in Settings &gt; Secrets:
+                  </span>
+                  <div className="flex items-center gap-xs">
+                    <code className="flex-1 font-mono text-mono-sm text-on-surface bg-surface px-sm py-xs rounded-sm border border-outline-variant truncate">
+                      {redirectUri}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyUri}
+                      className="px-sm py-xs rounded-sm bg-oxford-blue text-on-oxford-blue font-label text-label-sm shrink-0 cursor-pointer"
+                    >
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-sm">
+            <button
+              type="button"
+              onClick={startOAuth}
+              disabled={connecting}
+              className="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 disabled:opacity-60 transition-colors transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                login
+              </span>
+              <span className="font-label text-label-lg">
+                {connecting ? 'Waiting for Spotify...' : 'Connect with Spotify'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onContinueDemo}
+              className="w-full inline-flex items-center justify-center px-xl py-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+            >
+              <span className="font-label text-label-md">Continue in Demo Mode</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+};

@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Playlists — Vespera Audio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ab3e27c7250f7c3f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0E1015',
+        'surface-container-low': '#12151C',
+        'surface-container': '#161922',
+        'surface-container-high': '#1E222E',
+        'surface-container-highest': '#262B38',
+        'on-surface': '#EFF0FD',
+        'on-surface-variant': '#A9ABB7',
+        'outline': '#8E909C',
+        'outline-variant': '#262B38',
+        'primary': '#9E2A36',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#721C24',
+        'on-primary-deep': '#FFFFFF',
+        'primary-hover': '#AA333E',
+        'primary-container': '#40000A',
+        'on-primary-container': '#FFDAD9',
+        'oxford-blue': '#1B2A4A',
+        'on-oxford-blue': '#EDF0FF',
+        'secondary': '#8290B6',
+        'on-secondary': '#0A1A3A',
+        'secondary-container': '#213050',
+        'on-secondary-container': '#D9E2FF',
+        'success': '#529E89',
+        'on-success': '#002019',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'sidebar-width': '260px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    input[type="range"].vespera-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].vespera-range::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #262B38;
+    }
+    input[type="range"].vespera-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #EFF0FD;
+      border: 2px solid #9E2A36;
+      margin-top: -4px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar (260px) -->
+    <aside class="w-sidebar-width shrink-0 bg-surface-container border-r border-outline-variant flex flex-col justify-between">
+      <div class="flex flex-col gap-xl p-lg">
+        <!-- User Profile Header -->
+        <div class="flex items-center justify-between gap-sm pb-lg border-b border-outline-variant">
+          <div class="flex items-center gap-md min-w-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBuSKY2u10lQR1Ztz3z4qXYvMG1OnBJ-Lq9Q4uZuGnMbNStHi_JerOeZtem8vAX4AkKxJ7_8QjreEDC-GNuLa3j7AHPsa1QoDoDqBRV_hrNb9hF7tnFsB6c8lEpE-b7UBa8GqalD_2y558VxW6qSaUWPoKo0dLsFHB6eafVfT1uDVUnU3xgMPRu_FFnyPQ0rdDVvHn-jHwFSYB2Q1h0InKjPJmlZ9m__vovBFLv00s4pZxhPQ8" alt="Elena Rostova" class="w-10 h-10 rounded-full object-cover border border-outline-variant shrink-0" data-stitch-original-src="5c9fddd26a52e371===../../images/avatar_user.jpg">
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Elena Rostova</span>
+              <!-- COMPONENT: badge-status-connected -->
+              <button type="button" id="open-connect-modal-btn" data-component-id="badge-status-connected" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-xs mt-xs text-left group focus-visible:outline-none" title="Manage Spotify connection">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success group-hover:underline">Spotify Connected</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-xs">
+          <a href="#now-playing" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">graphic_eq</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Now Playing</span>
+          </a>
+          <a href="#my-playlists" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-oxford-blue text-on-oxford-blue transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">library_music</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Playlists</span>
+          </a>
+          <a href="#liked-songs" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Liked Songs</span>
+          </a>
+          <a href="#search" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+          </a>
+        </nav>
+
+        <!-- Scrollable Playlists List -->
+        <div class="flex flex-col gap-md pt-md border-t border-outline-variant">
+          <div class="flex items-center justify-between px-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-outline">Your Playlists</span>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-oxford-blue text-on-oxford-blue">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">5</span>
+            </span>
+          </div>
+
+          <ul class="flex flex-col gap-xs max-h-80 overflow-y-auto pr-xs" aria-label="User playlists">
+            <li>
+              <button type="button" class="w-full flex items-center gap-md p-sm rounded-md bg-surface-container-high border border-outline-variant text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBs63_CMLEMBUT5Yh6Pv88AEi9lWcUssA7a-0X6qdzVEBmdm_Iz1LhVgJNNQEPVx-14RHaQiLq6alYuhvr87ESEfA1AEVtXUJzCsx8feQHPyaZJv5w6bAuvcbrA6paAYo6RLu02yLrf2XpNw5V11EtbUIuawkwKt8etAwq31q5BqZ2QD9_vmkPi1tYCpavDQLYwKKR6XxbcmdKF4mYPeakP8TKGGeLH__KCP0WkCyj-Brbbr-4jey15qOs" alt="Late Night Coding cover" class="w-10 h-10 rounded-sm object-cover shrink-0" data-stitch-original-src="969065ec0b851b79===../../images/thumb_late_night.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Late Night Coding</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">34 tracks</span>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-md p-sm rounded-md hover:bg-surface-container-high text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAb_T0tvnW5UfHY9PrPnvsWWKZUXoYbC8T-pRbz-L2gN1Euzddtx8X01qFIYgX94NG-zFZVyV5wPprxTzqt5axMP-akemkzHcCDsFZeI_h6kNc2KCt5R5nl0gHIonoLNdDpLBTSXh7B1dr3xhzySFiJ-IzwwD5Pa7-Tw0iXEJzeMM5juZqw8Leuyvu2i1eqG7BwaETKjTq-VgOqrTkGRM64yrM_dGVFm9js2oEJGyel77YMw-naB5x049U0uA" alt="Analog and Vinyl cover" class="w-10 h-10 rounded-sm object-cover shrink-0" data-stitch-original-src="1c069e997dcca4e0===../../images/thumb_vinyl_warmth.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Analog &amp; Vinyl</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">28 tracks</span>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-md p-sm rounded-md hover:bg-surface-container-high text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBBxT22p6By4ZuiKbI2aNDcFYox1pDO_1ybfN_BSesMkRiJ9b27jzROylVOi8kNw40g5mkUQTOKElLPB3v7CVUVniyzgZpRGJu7zOuiS6QS5uKkwOnVi49_Qo2_D0RTIvN9GRRUCzkylC7xoolZIKNiwSAkIgM_64BEDuQeoIHO1Agd5nRxOtpK0W1Dp6OmDvZLB4H0ttSIxR4tKQ4JIuRe4KCFGMS_c61VXuGp-LpqZwBllzJMrsTZyYDTFCE" alt="Obsidian Basslines cover" class="w-10 h-10 rounded-sm object-cover shrink-0" data-stitch-original-src="eac20c6122f15f21===../../images/thumb_obsidian_bass.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Obsidian Basslines</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">42 tracks</span>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-md p-sm rounded-md hover:bg-surface-container-high text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAskF5x3tYshS6DsgElnuagve8yPWlZ-VDZa5pz_Hawe-puv4NLi-V2170S5KgUpi6SH-KzQMboIUFvSZxJ1iL-dlKK5ud42MtficXAqeM8DMsJ-04HaVKc1Jl27_73uDsqw6slFf6VWFeMsb4F_-oElws4WFyC71IWTCHeLZ5FuBTGEhIXDeXpeZwjZccf4Z7nptfXEw4i2bFOaZYBiS9jLXkMNmRbnkJ1nSjCqUY_mmHEWPMgcpN4lF9Kxs" alt="Nordic Ambient cover" class="w-10 h-10 rounded-sm object-cover shrink-0" data-stitch-original-src="b40a58f42ad72baf===../../images/thumb_nordic_ambient.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Nordic Ambient</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">19 tracks</span>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-md p-sm rounded-md hover:bg-surface-container-high text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrUDLB-O_72UGhlGPlYRD89J-qVKVhRcTVOWw6TJ52-Wp9RbZMj89gakQ_MQyYuoxnpiL8O6Y-J0WOkOUoeKD20UBkzJofj74XnkZdZQH5v3kRTSG01ldnB9iGAa12chlP8aDygl02NxwoabJuj7L_nPP65HK-wGCDpLJAjqEBrY9_DLr-XnTc2HVYRjsbLjomcBFrIBR4iF1IriKTwUMrkvLancl-6mm9iTRBRyoNmOx8kpcmEY7fQMYiWw" alt="Crimson Soul cover" class="w-10 h-10 rounded-sm object-cover shrink-0" data-stitch-original-src="aec7cf60d24bab2d===../../images/thumb_crimson_soul.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Crimson Soul</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">51 tracks</span>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Subtle Web API Footer in Sidebar -->
+      <div class="px-lg py-md border-t border-outline-variant flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Web API v1</span>
+        <button type="button" id="sidebar-auth-btn" class="text-label-md font-label text-secondary hover:text-on-oxford-blue transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Switch Account</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 justify-between bg-surface">
+
+      <!-- Top Context Strip -->
+      <header class="px-2xl py-lg flex items-center justify-between border-b border-outline-variant bg-surface-container-low">
+        <div class="flex items-center gap-sm">
+          <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Playing from playlist</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Late Night Coding</span>
+        </div>
+        <div class="flex items-center gap-md">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">LOSSLESS · 24-BIT</span>
+        </div>
+      </header>
+
+      <!-- My Playlists Main View -->
+      <main class="flex-1 flex flex-col px-2xl py-2xl gap-2xl overflow-y-auto">
+        <!-- Page Title & Filter Row -->
+        <div class="flex flex-wrap items-end justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">My Playlists</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">5 synced collections · 174 total tracks</p>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <button type="button" class="px-lg py-xs rounded-full bg-oxford-blue text-on-oxford-blue font-label text-label-md">
+              <span data-design-text-token="label-md">All Playlists</span>
+            </button>
+            <button type="button" class="px-lg py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Recently Played</span>
+            </button>
+            <button type="button" class="px-lg py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Created by You</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured / Active Playlist Spotlight Card -->
+        <section aria-labelledby="featured-playlist-title" class="rounded-md bg-surface-container border border-outline-variant p-xl grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-2xl items-center">
+          <img id="featured-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrBs63_CMLEMBUT5Yh6Pv88AEi9lWcUssA7a-0X6qdzVEBmdm_Iz1LhVgJNNQEPVx-14RHaQiLq6alYuhvr87ESEfA1AEVtXUJzCsx8feQHPyaZJv5w6bAuvcbrA6paAYo6RLu02yLrf2XpNw5V11EtbUIuawkwKt8etAwq31q5BqZ2QD9_vmkPi1tYCpavDQLYwKKR6XxbcmdKF4mYPeakP8TKGGeLH__KCP0WkCyj-Brbbr-4jey15qOs" alt="Late Night Coding cover" class="w-48 h-48 rounded-md object-cover border border-outline-variant" style="box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.75);" data-stitch-original-src="969065ec0b851b79===../../images/thumb_late_night.jpg">
+          <div class="flex flex-col gap-lg min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-secondary">Active Playlist</span>
+                <h2 id="featured-playlist-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Late Night Coding</h2>
+                <p id="featured-playlist-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ambient electronics and steady downtempo synth textures · 34 tracks · 2 hr 14 min</p>
+              </div>
+              <button type="button" id="btn-play-featured" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Play Playlist</span>
+              </button>
+            </div>
+
+            <!-- Compact 3-Track Preview List -->
+            <div class="flex flex-col divide-y divide-outline-variant border-t border-outline-variant pt-sm" id="featured-tracks-list">
+              <div class="py-sm flex items-center justify-between gap-md">
+                <div class="flex items-center gap-md min-w-0">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container tabular-nums w-5">01</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Midnight Resonance</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Kieran Vance</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums shrink-0">3:58</span>
+              </div>
+              <div class="py-sm flex items-center justify-between gap-md">
+                <div class="flex items-center gap-md min-w-0">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums w-5">02</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Velvet Static</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Sora Takahashi</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums shrink-0">3:34</span>
+              </div>
+              <div class="py-sm flex items-center justify-between gap-md">
+                <div class="flex items-center gap-md min-w-0">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums w-5">03</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Subsurface Pulse</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Elena Kovač</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums shrink-0">4:19</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4-Column Playlist Collection Grid -->
+        <section aria-label="More playlists" class="flex flex-col gap-lg">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Synced Collections</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+            <button type="button" data-playlist-id="analog" class="playlist-card h-full text-left rounded-md bg-surface-container border border-outline-variant p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAb_T0tvnW5UfHY9PrPnvsWWKZUXoYbC8T-pRbz-L2gN1Euzddtx8X01qFIYgX94NG-zFZVyV5wPprxTzqt5axMP-akemkzHcCDsFZeI_h6kNc2KCt5R5nl0gHIonoLNdDpLBTSXh7B1dr3xhzySFiJ-IzwwD5Pa7-Tw0iXEJzeMM5juZqw8Leuyvu2i1eqG7BwaETKjTq-VgOqrTkGRM64yrM_dGVFm9js2oEJGyel77YMw-naB5x049U0uA" alt="Analog and Vinyl cover" class="w-full aspect-square rounded-sm object-cover border border-outline-variant" data-stitch-original-src="1c069e997dcca4e0===../../images/thumb_vinyl_warmth.jpg">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Analog &amp; Vinyl</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warm tape-saturated jazz &amp; soul cuts</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums mt-xs">28 TRACKS · 1H 46M</span>
+              </div>
+            </button>
+
+            <button type="button" data-playlist-id="obsidian" class="playlist-card h-full text-left rounded-md bg-surface-container border border-outline-variant p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBBxT22p6By4ZuiKbI2aNDcFYox1pDO_1ybfN_BSesMkRiJ9b27jzROylVOi8kNw40g5mkUQTOKElLPB3v7CVUVniyzgZpRGJu7zOuiS6QS5uKkwOnVi49_Qo2_D0RTIvN9GRRUCzkylC7xoolZIKNiwSAkIgM_64BEDuQeoIHO1Agd5nRxOtpK0W1Dp6OmDvZLB4H0ttSIxR4tKQ4JIuRe4KCFGMS_c61VXuGp-LpqZwBllzJMrsTZyYDTFCE" alt="Obsidian Basslines cover" class="w-full aspect-square rounded-sm object-cover border border-outline-variant" data-stitch-original-src="eac20c6122f15f21===../../images/thumb_obsidian_bass.jpg">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Obsidian Basslines</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Deep minimal techno and sub-bass grooves</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums mt-xs">42 TRACKS · 2H 52M</span>
+              </div>
+            </button>
+
+            <button type="button" data-playlist-id="nordic" class="playlist-card h-full text-left rounded-md bg-surface-container border border-outline-variant p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAskF5x3tYshS6DsgElnuagve8yPWlZ-VDZa5pz_Hawe-puv4NLi-V2170S5KgUpi6SH-KzQMboIUFvSZxJ1iL-dlKK5ud42MtficXAqeM8DMsJ-04HaVKc1Jl27_73uDsqw6slFf6VWFeMsb4F_-oElws4WFyC71IWTCHeLZ5FuBTGEhIXDeXpeZwjZccf4Z7nptfXEw4i2bFOaZYBiS9jLXkMNmRbnkJ1nSjCqUY_mmHEWPMgcpN4lF9Kxs" alt="Nordic Ambient cover" class="w-full aspect-square rounded-sm object-cover border border-outline-variant" data-stitch-original-src="b40a58f42ad72baf===../../images/thumb_nordic_ambient.jpg">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nordic Ambient</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Atmospheric piano and slow-moving strings</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums mt-xs">19 TRACKS · 1H 18M</span>
+              </div>
+            </button>
+
+            <button type="button" data-playlist-id="crimson" class="playlist-card h-full text-left rounded-md bg-surface-container border border-outline-variant p-lg flex flex-col gap-md hover:bg-surface-container-high hover:border-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrUDLB-O_72UGhlGPlYRD89J-qVKVhRcTVOWw6TJ52-Wp9RbZMj89gakQ_MQyYuoxnpiL8O6Y-J0WOkOUoeKD20UBkzJofj74XnkZdZQH5v3kRTSG01ldnB9iGAa12chlP8aDygl02NxwoabJuj7L_nPP65HK-wGCDpLJAjqEBrY9_DLr-XnTc2HVYRjsbLjomcBFrIBR4iF1IriKTwUMrkvLancl-6mm9iTRBRyoNmOx8kpcmEY7fQMYiWw" alt="Crimson Soul cover" class="w-full aspect-square rounded-sm object-cover border border-outline-variant" data-stitch-original-src="aec7cf60d24bab2d===../../images/thumb_crimson_soul.jpg">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Crimson Soul</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Late-evening R&amp;B vocals and Rhodes chords</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums mt-xs">51 TRACKS · 3H 12M</span>
+              </div>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Utility Bar -->
+      <footer class="px-2xl py-md border-t border-outline-variant bg-surface-container flex items-center justify-between gap-lg">
+        <!-- Active Playback Device Selector -->
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">speaker_group</span>
+          <label for="device-selector" class="sr-only">Active playback device</label>
+          <select id="device-selector" class="rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md py-xs pl-md pr-2xl focus:border-secondary focus:ring-1 focus:ring-secondary cursor-pointer">
+            <option value="desktop">Desktop PC (Active)</option>
+            <option value="smartphone">Smartphone</option>
+            <option value="living-room">Living Room Speaker</option>
+          </select>
+        </div>
+
+        <!-- Volume Slider & Queue Toggle -->
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm w-48">
+            <button id="btn-mute" type="button" aria-label="Mute volume" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+              <span id="mute-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+            </button>
+            <input id="volume-slider" type="range" min="0" max="100" value="72" aria-label="Volume level" class="vespera-range w-full">
+            <span id="volume-value" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums w-9 text-right">72%</span>
+          </div>
+
+          <button id="btn-queue" type="button" aria-label="Toggle playback queue" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:bg-oxford-blue hover:text-on-oxford-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">queue_music</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Queue</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="1c069e997dcca4e0===../../images/thumb_vinyl_warmth.jpg|||eac20c6122f15f21===../../images/thumb_obsidian_bass.jpg|||b40a58f42ad72baf===../../images/thumb_nordic_ambient.jpg|||aec7cf60d24bab2d===../../images/thumb_crimson_soul.jpg">
+    (function () {
+      const playlistMap = {
+        analog: {
+          title: 'Analog & Vinyl',
+          meta: 'Warm tape-saturated jazz & soul cuts · 28 tracks · 1 hr 46 min',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAb_T0tvnW5UfHY9PrPnvsWWKZUXoYbC8T-pRbz-L2gN1Euzddtx8X01qFIYgX94NG-zFZVyV5wPprxTzqt5axMP-akemkzHcCDsFZeI_h6kNc2KCt5R5nl0gHIonoLNdDpLBTSXh7B1dr3xhzySFiJ-IzwwD5Pa7-Tw0iXEJzeMM5juZqw8Leuyvu2i1eqG7BwaETKjTq-VgOqrTkGRM64yrM_dGVFm9js2oEJGyel77YMw-naB5x049U0uA'
+        },
+        obsidian: {
+          title: 'Obsidian Basslines',
+          meta: 'Deep minimal techno and sub-bass grooves · 42 tracks · 2 hr 52 min',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrBBxT22p6By4ZuiKbI2aNDcFYox1pDO_1ybfN_BSesMkRiJ9b27jzROylVOi8kNw40g5mkUQTOKElLPB3v7CVUVniyzgZpRGJu7zOuiS6QS5uKkwOnVi49_Qo2_D0RTIvN9GRRUCzkylC7xoolZIKNiwSAkIgM_64BEDuQeoIHO1Agd5nRxOtpK0W1Dp6OmDvZLB4H0ttSIxR4tKQ4JIuRe4KCFGMS_c61VXuGp-LpqZwBllzJMrsTZyYDTFCE'
+        },
+        nordic: {
+          title: 'Nordic Ambient',
+          meta: 'Atmospheric piano and slow-moving strings · 19 tracks · 1 hr 18 min',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCAskF5x3tYshS6DsgElnuagve8yPWlZ-VDZa5pz_Hawe-puv4NLi-V2170S5KgUpi6SH-KzQMboIUFvSZxJ1iL-dlKK5ud42MtficXAqeM8DMsJ-04HaVKc1Jl27_73uDsqw6slFf6VWFeMsb4F_-oElws4WFyC71IWTCHeLZ5FuBTGEhIXDeXpeZwjZccf4Z7nptfXEw4i2bFOaZYBiS9jLXkMNmRbnkJ1nSjCqUY_mmHEWPMgcpN4lF9Kxs'
+        },
+        crimson: {
+          title: 'Crimson Soul',
+          meta: 'Late-evening R&B vocals and Rhodes chords · 51 tracks · 3 hr 12 min',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrBrUDLB-O_72UGhlGPlYRD89J-qVKVhRcTVOWw6TJ52-Wp9RbZMj89gakQ_MQyYuoxnpiL8O6Y-J0WOkOUoeKD20UBkzJofj74XnkZdZQH5v3kRTSG01ldnB9iGAa12chlP8aDygl02NxwoabJuj7L_nPP65HK-wGCDpLJAjqEBrY9_DLr-XnTc2HVYRjsbLjomcBFrIBR4iF1IriKTwUMrkvLancl-6mm9iTRBRyoNmOx8kpcmEY7fQMYiWw'
+        }
+      };
+
+      const featuredTitle = document.getElementById('featured-playlist-title');
+      const featuredMeta = document.getElementById('featured-playlist-meta');
+      const featuredCover = document.getElementById('featured-cover');
+
+      document.querySelectorAll('.playlist-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          const data = playlistMap[card.getAttribute('data-playlist-id')];
+          if (!data) return;
+          featuredTitle.textContent = data.title;
+          featuredMeta.textContent = data.meta;
+          featuredCover.src = data.cover;
+          featuredCover.alt = data.title + ' cover';
+        });
+      });
+
+      const volumeSlider = document.getElementById('volume-slider');
+      const volumeValue = document.getElementById('volume-value');
+      const muteBtn = document.getElementById('btn-mute');
+      const muteIcon = document.getElementById('mute-icon');
+      let lastVolume = 72;
+
+      volumeSlider.addEventListener('input', function (e) {
+        const v = parseInt(e.target.value, 10);
+        volumeValue.textContent = v + '%';
+        muteIcon.textContent = v === 0 ? 'volume_off' : 'volume_up';
+        if (v > 0) lastVolume = v;
+      });
+
+      muteBtn.addEventListener('click', function () {
+        const current = parseInt(volumeSlider.value, 10);
+        const next = current === 0 ? lastVolume : 0;
+        volumeSlider.value = next;
+        volumeValue.textContent = next + '%';
+        muteIcon.textContent = next === 0 ? 'volume_off' : 'volume_up';
+      });
+    })();
+  </script>
+
+
+</body></html>

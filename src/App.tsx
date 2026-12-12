@@ -1,0 +1,782 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { vesperaAudio } from './audio/vesperaSynth';
+import { BottomUtilityBar } from './components/BottomUtilityBar';
+import { ConnectOnboardingView } from './components/ConnectOnboardingView';
+import { ConnectSpotifyModal } from './components/ConnectSpotifyModal';
+import { LikedSongsView } from './components/LikedSongsView';
+import { MyPlaylistsView } from './components/MyPlaylistsView';
+import { NowPlayingView } from './components/NowPlayingView';
+import { QueueDrawer } from './components/QueueDrawer';
+import { SearchView } from './components/SearchView';
+import { Sidebar } from './components/Sidebar';
+import { TopContextBar } from './components/TopContextBar';
+import {
+  ALL_TRACKS,
+  INITIAL_LIKED_IDS,
+  PLAYBACK_DEVICES,
+  PLAYLISTS,
+} from './data/catalog';
+import {
+  AuthMode,
+  NavSection,
+  PlaybackDevice,
+  PlaybackDeviceId,
+  Playlist,
+  RepeatMode,
+  SpotifyUserProfile,
+  Track,
+} from './types/music';
+
+const STORAGE_KEYS = {
+  demoMode: 'vespera_demo_mode',
+  likedIds: 'vespera_liked_ids',
+  volume: 'vespera_volume',
+  device: 'vespera_device',
+};
+
+interface SpotifyOverviewPayload {
+  playlists: Playlist[];
+  likedTracks: Track[];
+  devices: PlaybackDevice[];
+  playback: {
+    isPlaying: boolean;
+    progressSec: number;
+    shuffle: boolean;
+    repeat: RepeatMode;
+    deviceId: string;
+    volumePercent: number;
+    track: Track | null;
+  } | null;
+}
+
+export default function App() {
+  const [authMode, setAuthMode] = useState<AuthMode>(() => {
+    return localStorage.getItem(STORAGE_KEYS.demoMode) === '1'
+      ? 'demo'
+      : 'unauthenticated';
+  });
+  const [spotifyUser, setSpotifyUser] = useState<SpotifyUserProfile | null>(null);
+  const [spotifyPlaylists, setSpotifyPlaylists] = useState<Playlist[]>([]);
+  const [spotifyLikedTracks, setSpotifyLikedTracks] = useState<Track[]>([]);
+  const [spotifyDevices, setSpotifyDevices] = useState<PlaybackDevice[]>([]);
+  const [spotifyCurrentTrack, setSpotifyCurrentTrack] = useState<Track | null>(null);
+  const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
+
+  const [activeNav, setActiveNav] = useState<NavSection>('now-playing');
+  const [activePlaylistId, setActivePlaylistId] = useState<string>('late-night');
+  const [featuredPlaylistId, setFeaturedPlaylistId] = useState<string>('late-night');
+  const [currentTrackId, setCurrentTrackId] = useState<string>('midnight-resonance');
+  const [currentSec, setCurrentSec] = useState<number>(102);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isShuffle, setIsShuffle] = useState<boolean>(false);
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>('off');
+
+  const [volume, setVolume] = useState<number>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.volume);
+    const parsed = saved ? parseInt(saved, 10) : 72;
+    return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 72;
+  });
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+
+  const [selectedDevice, setSelectedDevice] = useState<PlaybackDeviceId>(() => {
+    return localStorage.getItem(STORAGE_KEYS.device) || 'desktop';
+  });
+
+  const [likedTrackIds, setLikedTrackIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.likedIds);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Fallback
+    }
+    return INITIAL_LIKED_IDS;
+  });
+
+  const [manualQueue, setManualQueue] = useState<Track[]>([]);
+  const [queueOpen, setQueueOpen] = useState<boolean>(false);
+  const [connectModalOpen, setConnectModalOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  const loadPlaylistTracks = useCallback(async (playlistId: string) => {
+    try {
+      const res = await fetch(
+        `/api/spotify/playlist/${encodeURIComponent(playlistId)}/tracks`,
+        { credentials: 'include' }
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as { tracks?: Track[] };
+      if (!data.tracks) return;
+      setSpotifyPlaylists((prev) =>
+        prev.map((pl) => (pl.id === playlistId ? { ...pl, tracks: data.tracks! } : pl))
+      );
+    } catch {
+      // Ignore transient track fetch errors
+    }
+  }, []);
+
+  const loadSpotifyOverview = useCallback(async () => {
+    try {
+      const res = await fetch('/api/spotify/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = (await res.json()) as SpotifyOverviewPayload;
+
+      if (data.playlists.length > 0) {
+        setSpotifyPlaylists(data.playlists);
+        const firstId = data.playlists[0].id;
+        setActivePlaylistId(firstId);
+        setFeaturedPlaylistId(firstId);
+        loadPlaylistTracks(firstId);
+      }
+
+      setSpotifyLikedTracks(data.likedTracks);
+      setLikedTrackIds(data.likedTracks.map((t) => t.id));
+      setSpotifyDevices(data.devices);
+
+      const activeDev = data.devices.find((d) => d.isActive) || data.devices[0];
+      if (activeDev) {
+        setSelectedDevice(activeDev.id);
+      } else {
+        setSelectedDevice('');
+      }
+
+      if (data.playback) {
+        setIsPlaying(data.playback.isPlaying);
+        setCurrentSec(data.playback.progressSec);
+        setIsShuffle(data.playback.shuffle);
+        setRepeatMode(data.playback.repeat);
+        setVolume(data.playback.volumePercent);
+        if (data.playback.track) {
+          setSpotifyCurrentTrack(data.playback.track);
+          setCurrentTrackId(data.playback.track.id);
+        }
+      } else if (data.likedTracks.length > 0) {
+        setSpotifyCurrentTrack(data.likedTracks[0]);
+        setCurrentTrackId(data.likedTracks[0].id);
+        setCurrentSec(0);
+      }
+    } catch {
+      setSpotifyNotice('Could not load Spotify library data.');
+    }
+  }, [loadPlaylistTracks]);
+
+  const checkAuthStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/status', { credentials: 'include' });
+      if (!res.ok) return;
+      const status = (await res.json()) as {
+        connected: boolean;
+        user?: SpotifyUserProfile;
+      };
+      if (status.connected) {
+        localStorage.removeItem(STORAGE_KEYS.demoMode);
+        setAuthMode('connected');
+        setSpotifyUser(status.user || null);
+        await loadSpotifyOverview();
+      }
+    } catch {
+      // Stay in current mode if server check fails
+    }
+  }, [loadSpotifyOverview]);
+
+  // Check existing Spotify OAuth session cookie on mount
+  useEffect(() => {
+    checkAuthStatus();
+  }, [checkAuthStatus]);
+
+  // Poll real Spotify playback every 5s while connected
+  useEffect(() => {
+    if (authMode !== 'connected') return;
+
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await fetch('/api/spotify/playback', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          playback: SpotifyOverviewPayload['playback'];
+          devices: PlaybackDevice[];
+        };
+        setSpotifyDevices(data.devices);
+        if (data.playback) {
+          setIsPlaying(data.playback.isPlaying);
+          setCurrentSec(data.playback.progressSec);
+          setIsShuffle(data.playback.shuffle);
+          setRepeatMode(data.playback.repeat);
+          if (data.playback.deviceId) {
+            setSelectedDevice(data.playback.deviceId);
+          }
+          if (data.playback.track) {
+            setSpotifyCurrentTrack(data.playback.track);
+            setCurrentTrackId(data.playback.track.id);
+          }
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [authMode]);
+
+  const activePlaylistsList =
+    authMode === 'connected' && spotifyPlaylists.length > 0 ? spotifyPlaylists : PLAYLISTS;
+
+  const activeDevicesList =
+    authMode === 'connected' ? spotifyDevices : PLAYBACK_DEVICES;
+
+  const allLibraryTracks = useMemo(() => {
+    if (authMode !== 'connected') return ALL_TRACKS;
+    const map = new Map<string, Track>();
+    spotifyPlaylists.forEach((pl) => pl.tracks.forEach((t) => map.set(t.id, t)));
+    spotifyLikedTracks.forEach((t) => map.set(t.id, t));
+    if (spotifyCurrentTrack) map.set(spotifyCurrentTrack.id, spotifyCurrentTrack);
+    return map.size > 0 ? Array.from(map.values()) : ALL_TRACKS;
+  }, [authMode, spotifyPlaylists, spotifyLikedTracks, spotifyCurrentTrack]);
+
+  const activePlaylist = useMemo(
+    () =>
+      activePlaylistsList.find((p) => p.id === activePlaylistId) ||
+      activePlaylistsList[0] ||
+      PLAYLISTS[0],
+    [activePlaylistsList, activePlaylistId]
+  );
+
+  const currentTrack = useMemo(() => {
+    if (authMode === 'connected' && spotifyCurrentTrack) {
+      return spotifyCurrentTrack;
+    }
+    return (
+      allLibraryTracks.find((t) => t.id === currentTrackId) ||
+      activePlaylist.tracks[0] ||
+      ALL_TRACKS[0]
+    );
+  }, [authMode, spotifyCurrentTrack, allLibraryTracks, currentTrackId, activePlaylist]);
+
+  const likedTracks = useMemo(() => {
+    if (authMode === 'connected') {
+      return spotifyLikedTracks.filter((t) => likedTrackIds.includes(t.id));
+    }
+    return ALL_TRACKS.filter((t) => likedTrackIds.includes(t.id));
+  }, [authMode, spotifyLikedTracks, likedTrackIds]);
+
+  const upNextTracks = useMemo(() => {
+    const idx = activePlaylist.tracks.findIndex((t) => t.id === currentTrack.id);
+    if (idx === -1) return activePlaylist.tracks;
+    return activePlaylist.tracks.slice(idx + 1);
+  }, [activePlaylist, currentTrack]);
+
+  // Persist local demo preferences
+  useEffect(() => {
+    if (authMode === 'demo') {
+      localStorage.setItem(STORAGE_KEYS.demoMode, '1');
+      localStorage.setItem(STORAGE_KEYS.likedIds, JSON.stringify(likedTrackIds));
+    }
+  }, [authMode, likedTrackIds]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.volume, String(volume));
+    vesperaAudio.setVolume(volume, isMuted);
+  }, [volume, isMuted]);
+
+  useEffect(() => {
+    if (selectedDevice) {
+      localStorage.setItem(STORAGE_KEYS.device, selectedDevice);
+    }
+  }, [selectedDevice]);
+
+  // Web Audio synth only runs in Demo Mode (Spotify mode uses user's real Spotify device)
+  useEffect(() => {
+    if (authMode === 'demo' && isPlaying) {
+      vesperaAudio.start(currentTrack);
+    } else {
+      vesperaAudio.pause();
+    }
+  }, [authMode, isPlaying, currentTrack]);
+
+  const sendSpotifyCommand = useCallback(
+    async (endpoint: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) => {
+      try {
+        const res = await fetch(endpoint, {
+          method,
+          credentials: 'include',
+          headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          setSpotifyNotice(
+            data.error ||
+              'Open Spotify on a device (Desktop, Phone, or Web Player) to control playback.'
+          );
+          return false;
+        }
+        setSpotifyNotice(null);
+        return true;
+      } catch {
+        setSpotifyNotice('Failed to send playback command to Spotify.');
+        return false;
+      }
+    },
+    []
+  );
+
+  const startTrack = useCallback(
+    async (track: Track, playlistId: string, startSec = 0) => {
+      setActivePlaylistId(playlistId);
+      setFeaturedPlaylistId(playlistId);
+      setCurrentTrackId(track.id);
+      setCurrentSec(startSec);
+
+      if (authMode === 'connected') {
+        setSpotifyCurrentTrack(track);
+        const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
+          uris: track.uri ? [track.uri] : undefined,
+          deviceId: selectedDevice || undefined,
+        });
+        if (ok) setIsPlaying(true);
+      } else {
+        vesperaAudio.resumeIfNeeded();
+        setIsPlaying(true);
+      }
+    },
+    [authMode, selectedDevice, sendSpotifyCommand]
+  );
+
+  const handleNext = useCallback(
+    async (fromAutoAdvance = false) => {
+      if (authMode === 'connected' && !fromAutoAdvance) {
+        const ok = await sendSpotifyCommand('/api/spotify/next', 'POST');
+        if (ok) {
+          setTimeout(() => {
+            fetch('/api/spotify/playback', { credentials: 'include' })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (data?.playback?.track) {
+                  setSpotifyCurrentTrack(data.playback.track);
+                  setCurrentTrackId(data.playback.track.id);
+                  setCurrentSec(data.playback.progressSec || 0);
+                }
+              })
+              .catch(() => {});
+          }, 350);
+        }
+        return;
+      }
+
+      if (manualQueue.length > 0) {
+        const [nextTrack, ...rest] = manualQueue;
+        setManualQueue(rest);
+        startTrack(nextTrack, nextTrack.playlistId, 0);
+        return;
+      }
+
+      const list = activePlaylist.tracks;
+      if (list.length === 0) return;
+      const idx = list.findIndex((t) => t.id === currentTrack.id);
+
+      if (isShuffle && list.length > 1) {
+        let randomIdx = Math.floor(Math.random() * list.length);
+        if (randomIdx === idx) randomIdx = (idx + 1) % list.length;
+        startTrack(list[randomIdx], activePlaylist.id, 0);
+        return;
+      }
+
+      if (idx < list.length - 1) {
+        startTrack(list[idx + 1], activePlaylist.id, 0);
+      } else if (repeatMode === 'all' || !fromAutoAdvance) {
+        startTrack(list[0], activePlaylist.id, 0);
+      } else {
+        setIsPlaying(false);
+        setCurrentSec(currentTrack.durationSec);
+      }
+    },
+    [
+      authMode,
+      sendSpotifyCommand,
+      manualQueue,
+      activePlaylist,
+      currentTrack,
+      isShuffle,
+      repeatMode,
+      startTrack,
+    ]
+  );
+
+  const handlePrev = useCallback(async () => {
+    if (authMode === 'connected') {
+      const ok = await sendSpotifyCommand('/api/spotify/previous', 'POST');
+      if (ok) {
+        setTimeout(() => {
+          fetch('/api/spotify/playback', { credentials: 'include' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data?.playback?.track) {
+                setSpotifyCurrentTrack(data.playback.track);
+                setCurrentTrackId(data.playback.track.id);
+                setCurrentSec(data.playback.progressSec || 0);
+              }
+            })
+            .catch(() => {});
+        }, 350);
+      }
+      return;
+    }
+
+    if (currentSec > 3) {
+      setCurrentSec(0);
+      return;
+    }
+    const list = activePlaylist.tracks;
+    if (list.length === 0) return;
+    const idx = list.findIndex((t) => t.id === currentTrack.id);
+    const prevIdx = (idx - 1 + list.length) % list.length;
+    startTrack(list[prevIdx], activePlaylist.id, 0);
+  }, [authMode, sendSpotifyCommand, currentSec, activePlaylist, currentTrack, startTrack]);
+
+  // Playback progress ticker
+  useEffect(() => {
+    if (authMode === 'unauthenticated' || !isPlaying) return;
+
+    const timer = window.setInterval(() => {
+      setCurrentSec((prev) => {
+        if (prev + 1 >= currentTrack.durationSec) {
+          if (authMode === 'connected') return currentTrack.durationSec;
+          if (repeatMode === 'one') return 0;
+          handleNext(true);
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [authMode, isPlaying, currentTrack.durationSec, repeatMode, handleNext]);
+
+  const handleSpotifyConnected = useCallback(async () => {
+    vesperaAudio.pause();
+    localStorage.removeItem(STORAGE_KEYS.demoMode);
+    setConnectModalOpen(false);
+    setSpotifyNotice(null);
+    await checkAuthStatus();
+  }, [checkAuthStatus]);
+
+  const handleContinueDemo = () => {
+    vesperaAudio.resumeIfNeeded();
+    localStorage.setItem(STORAGE_KEYS.demoMode, '1');
+    setAuthMode('demo');
+    setSpotifyUser(null);
+    setSpotifyNotice(null);
+    setActivePlaylistId('late-night');
+    setFeaturedPlaylistId('late-night');
+    setCurrentTrackId('midnight-resonance');
+    setCurrentSec(102);
+    setSelectedDevice('desktop');
+    setLikedTrackIds(INITIAL_LIKED_IDS);
+    setConnectModalOpen(false);
+    setIsPlaying(true);
+  };
+
+  const handleDisconnect = async () => {
+    setIsPlaying(false);
+    vesperaAudio.pause();
+    localStorage.removeItem(STORAGE_KEYS.demoMode);
+    if (authMode === 'connected') {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(
+        () => {}
+      );
+    }
+    setSpotifyUser(null);
+    setSpotifyPlaylists([]);
+    setSpotifyLikedTracks([]);
+    setSpotifyDevices([]);
+    setSpotifyCurrentTrack(null);
+    setSpotifyNotice(null);
+    setConnectModalOpen(false);
+    setQueueOpen(false);
+    setAuthMode('unauthenticated');
+  };
+
+  const handleTogglePlay = async () => {
+    if (authMode === 'connected') {
+      const next = !isPlaying;
+      const ok = await sendSpotifyCommand(
+        next ? '/api/spotify/play' : '/api/spotify/pause',
+        'POST',
+        next && selectedDevice ? { deviceId: selectedDevice } : undefined
+      );
+      if (ok) setIsPlaying(next);
+      return;
+    }
+    vesperaAudio.resumeIfNeeded();
+    setIsPlaying((prev) => !prev);
+  };
+
+  const handleSeek = async (sec: number) => {
+    setCurrentSec(sec);
+    if (authMode === 'connected') {
+      await sendSpotifyCommand('/api/spotify/seek', 'PUT', { positionMs: sec * 1000 });
+    }
+  };
+
+  const handleToggleShuffle = async () => {
+    const next = !isShuffle;
+    setIsShuffle(next);
+    if (authMode === 'connected') {
+      await sendSpotifyCommand('/api/spotify/shuffle', 'PUT', { state: next });
+    }
+  };
+
+  const handleCycleRepeat = async () => {
+    const next: RepeatMode =
+      repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+    setRepeatMode(next);
+    if (authMode === 'connected') {
+      await sendSpotifyCommand('/api/spotify/repeat', 'PUT', { mode: next });
+    }
+  };
+
+  const handleToggleLike = async (trackId: string) => {
+    const currentlyLiked = likedTrackIds.includes(trackId);
+    setLikedTrackIds((prev) =>
+      currentlyLiked ? prev.filter((id) => id !== trackId) : [...prev, trackId]
+    );
+
+    if (authMode === 'connected') {
+      await sendSpotifyCommand(
+        '/api/spotify/library/like',
+        currentlyLiked ? 'DELETE' : 'PUT',
+        { trackId }
+      );
+    }
+  };
+
+  const handleAddToQueue = async (track: Track) => {
+    setManualQueue((prev) => [...prev, track]);
+    if (authMode === 'connected' && track.uri) {
+      await sendSpotifyCommand('/api/spotify/queue', 'POST', { uri: track.uri });
+    }
+  };
+
+  const handleSelectFeaturedPlaylist = (playlistId: string) => {
+    setFeaturedPlaylistId(playlistId);
+    if (authMode === 'connected') {
+      const target = spotifyPlaylists.find((p) => p.id === playlistId);
+      if (target && target.tracks.length === 0) {
+        loadPlaylistTracks(playlistId);
+      }
+    }
+  };
+
+  const handlePlayPlaylist = async (playlistId: string) => {
+    const playlist = activePlaylistsList.find((p) => p.id === playlistId);
+    if (!playlist) return;
+
+    if (authMode === 'connected') {
+      setActivePlaylistId(playlistId);
+      setFeaturedPlaylistId(playlistId);
+      const ok = await sendSpotifyCommand('/api/spotify/play', 'POST', {
+        contextUri: playlist.uri,
+        deviceId: selectedDevice || undefined,
+      });
+      if (ok) {
+        setIsPlaying(true);
+        setActiveNav('now-playing');
+      }
+      return;
+    }
+
+    if (playlist.tracks.length === 0) return;
+    startTrack(playlist.tracks[0], playlist.id, 0);
+    setActiveNav('now-playing');
+  };
+
+  const handleSelectPlaylistFromSidebar = (playlistId: string) => {
+    handleSelectFeaturedPlaylist(playlistId);
+    setActiveNav('my-playlists');
+  };
+
+  const handleSelectDevice = async (deviceId: string) => {
+    setSelectedDevice(deviceId);
+    if (authMode === 'connected' && deviceId) {
+      await sendSpotifyCommand('/api/spotify/transfer', 'PUT', { deviceId });
+    }
+  };
+
+  const handleChangeVolume = async (nextVol: number) => {
+    setVolume(nextVol);
+    setIsMuted(nextVol === 0);
+    if (authMode === 'connected') {
+      await sendSpotifyCommand('/api/spotify/volume', 'PUT', { volumePercent: nextVol });
+    }
+  };
+
+  const handleToggleMute = async () => {
+    const nextMuted = !(isMuted || volume === 0);
+    const nextVol = nextMuted ? 0 : volume === 0 ? 72 : volume;
+    if (!nextMuted && volume === 0) setVolume(72);
+    setIsMuted(nextMuted);
+    if (authMode === 'connected') {
+      await sendSpotifyCommand('/api/spotify/volume', 'PUT', { volumePercent: nextVol });
+    }
+  };
+
+  if (authMode === 'unauthenticated') {
+    return (
+      <ConnectOnboardingView
+        onSpotifyConnected={handleSpotifyConnected}
+        onContinueDemo={handleContinueDemo}
+      />
+    );
+  }
+
+  return (
+    <div className="h-screen flex bg-surface overflow-hidden relative">
+      <Sidebar
+        authMode={authMode}
+        spotifyUser={spotifyUser}
+        activeNav={activeNav}
+        playlists={activePlaylistsList}
+        activePlaylistId={
+          activeNav === 'my-playlists' ? featuredPlaylistId : activePlaylistId
+        }
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        onSelectNav={(nav) => setActiveNav(nav)}
+        onSelectPlaylist={handleSelectPlaylistFromSidebar}
+        onOpenConnectModal={() => setConnectModalOpen(true)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0 justify-between bg-surface">
+        <TopContextBar
+          playlistTitle={activePlaylist.title}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        />
+
+        {spotifyNotice && (
+          <div
+            role="status"
+            className="px-lg md:px-2xl py-sm bg-surface-container-high border-b border-outline-variant flex items-center justify-between gap-md"
+          >
+            <div className="flex items-center gap-sm min-w-0">
+              <span className="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">
+                info
+              </span>
+              <span className="font-body text-body-sm text-on-surface truncate">
+                {spotifyNotice}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSpotifyNotice(null)}
+              aria-label="Dismiss message"
+              className="text-on-surface-variant hover:text-on-surface text-label-sm font-label shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {activeNav === 'now-playing' && (
+          <NowPlayingView
+            track={currentTrack}
+            currentSec={currentSec}
+            isPlaying={isPlaying}
+            isShuffle={isShuffle}
+            repeatMode={repeatMode}
+            isLiked={likedTrackIds.includes(currentTrack.id)}
+            onTogglePlay={handleTogglePlay}
+            onNext={() => handleNext(false)}
+            onPrev={handlePrev}
+            onSeek={handleSeek}
+            onToggleShuffle={handleToggleShuffle}
+            onCycleRepeat={handleCycleRepeat}
+            onToggleLike={handleToggleLike}
+          />
+        )}
+
+        {activeNav === 'my-playlists' && (
+          <MyPlaylistsView
+            playlists={activePlaylistsList}
+            featuredPlaylistId={featuredPlaylistId}
+            currentTrackId={currentTrack.id}
+            isPlaying={isPlaying}
+            onSelectFeaturedPlaylist={handleSelectFeaturedPlaylist}
+            onPlayPlaylist={handlePlayPlaylist}
+            onPlayTrack={(track, pid) => startTrack(track, pid, 0)}
+            onAddToQueue={handleAddToQueue}
+          />
+        )}
+
+        {activeNav === 'liked-songs' && (
+          <LikedSongsView
+            likedTracks={likedTracks}
+            currentTrackId={currentTrack.id}
+            isPlaying={isPlaying}
+            onPlayTrack={(track, pid) => startTrack(track, pid, 0)}
+            onToggleLike={handleToggleLike}
+            onAddToQueue={handleAddToQueue}
+            onBrowsePlaylists={() => setActiveNav('my-playlists')}
+          />
+        )}
+
+        {activeNav === 'search' && (
+          <SearchView
+            authMode={authMode}
+            playlists={activePlaylistsList}
+            allTracks={allLibraryTracks}
+            currentTrackId={currentTrack.id}
+            isPlaying={isPlaying}
+            likedTrackIds={likedTrackIds}
+            onPlayTrack={(track, pid) => startTrack(track, pid, 0)}
+            onSelectPlaylist={(id) => {
+              handleSelectFeaturedPlaylist(id);
+              setActiveNav('my-playlists');
+            }}
+            onToggleLike={handleToggleLike}
+            onAddToQueue={handleAddToQueue}
+          />
+        )}
+
+        <BottomUtilityBar
+          devices={activeDevicesList}
+          selectedDevice={selectedDevice}
+          onSelectDevice={handleSelectDevice}
+          volume={volume}
+          isMuted={isMuted}
+          onChangeVolume={handleChangeVolume}
+          onToggleMute={handleToggleMute}
+          queueOpen={queueOpen}
+          queueCount={manualQueue.length + upNextTracks.length}
+          onToggleQueue={() => setQueueOpen((prev) => !prev)}
+        />
+      </div>
+
+      <QueueDrawer
+        open={queueOpen}
+        currentTrack={currentTrack}
+        isPlaying={isPlaying}
+        manualQueue={manualQueue}
+        upNextTracks={upNextTracks}
+        playlistTitle={activePlaylist.title}
+        onClose={() => setQueueOpen(false)}
+        onPlayTrack={(track, pid) => startTrack(track, pid, 0)}
+        onRemoveQueued={(idx) =>
+          setManualQueue((prev) => prev.filter((_, i) => i !== idx))
+        }
+        onClearManualQueue={() => setManualQueue([])}
+      />
+
+      <ConnectSpotifyModal
+        open={connectModalOpen}
+        authMode={authMode}
+        spotifyUser={spotifyUser}
+        onClose={() => setConnectModalOpen(false)}
+        onSpotifyConnected={handleSpotifyConnected}
+        onSwitchDemo={handleContinueDemo}
+        onDisconnect={handleDisconnect}
+      />
+    </div>
+  );
+}

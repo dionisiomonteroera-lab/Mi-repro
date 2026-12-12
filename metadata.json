@@ -1,0 +1,6 @@
+{
+  "name": "Vespera Audio",
+  "description": "High-fidelity dark-mode Spotify playback console with playlist curation, device switching, and queue management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

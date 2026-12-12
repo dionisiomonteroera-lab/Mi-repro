@@ -1,0 +1,307 @@
+import { PlaybackDevice, Playlist, Track } from '../types/music';
+
+export const USER_PROFILE = {
+  name: 'Elena Rostova',
+  avatar:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBuSKY2u10lQR1Ztz3z4qXYvMG1OnBJ-Lq9Q4uZuGnMbNStHi_JerOeZtem8vAX4AkKxJ7_8QjreEDC-GNuLa3j7AHPsa1QoDoDqBRV_hrNb9hF7tnFsB6c8lEpE-b7UBa8GqalD_2y558VxW6qSaUWPoKo0dLsFHB6eafVfT1uDVUnU3xgMPRu_FFnyPQ0rdDVvHn-jHwFSYB2Q1h0InKjPJmlZ9m__vovBFLv00s4pZxhPQ8',
+};
+
+export const ARTWORK = {
+  albumCoverMain:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBGxSeGcPHkB-MNpWwGMjCv15L_fE6vFS0W54WwFZ-Hq8-iIOACuXJFKVUYqvDGaqZm-YLZrPeQbQjxpBC0f8lUsOFCPCFSsdcESCTGtl443uPlc0fq-2EOUSyYIdUncIsO8u0Rb0VuP32G19t__P7jUzh1tJGlEBODmep5z-Z6mze6eZOEuBF8Td_1qqQVLT1uMJdyfhVe3bId9LykCYSlq6DVellOuxBMKzBMfD2OVjR4B_x4H4ZPbpU',
+  lateNight:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBs63_CMLEMBUT5Yh6Pv88AEi9lWcUssA7a-0X6qdzVEBmdm_Iz1LhVgJNNQEPVx-14RHaQiLq6alYuhvr87ESEfA1AEVtXUJzCsx8feQHPyaZJv5w6bAuvcbrA6paAYo6RLu02yLrf2XpNw5V11EtbUIuawkwKt8etAwq31q5BqZ2QD9_vmkPi1tYCpavDQLYwKKR6XxbcmdKF4mYPeakP8TKGGeLH__KCP0WkCyj-Brbbr-4jey15qOs',
+  vinylWarmth:
+    'https://lh3.googleusercontent.com/aida/ALJJyrAb_T0tvnW5UfHY9PrPnvsWWKZUXoYbC8T-pRbz-L2gN1Euzddtx8X01qFIYgX94NG-zFZVyV5wPprxTzqt5axMP-akemkzHcCDsFZeI_h6kNc2KCt5R5nl0gHIonoLNdDpLBTSXh7B1dr3xhzySFiJ-IzwwD5Pa7-Tw0iXEJzeMM5juZqw8Leuyvu2i1eqG7BwaETKjTq-VgOqrTkGRM64yrM_dGVFm9js2oEJGyel77YMw-naB5x049U0uA',
+  obsidianBass:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBBxT22p6By4ZuiKbI2aNDcFYox1pDO_1ybfN_BSesMkRiJ9b27jzROylVOi8kNw40g5mkUQTOKElLPB3v7CVUVniyzgZpRGJu7zOuiS6QS5uKkwOnVi49_Qo2_D0RTIvN9GRRUCzkylC7xoolZIKNiwSAkIgM_64BEDuQeoIHO1Agd5nRxOtpK0W1Dp6OmDvZLB4H0ttSIxR4tKQ4JIuRe4KCFGMS_c61VXuGp-LpqZwBllzJMrsTZyYDTFCE',
+  nordicAmbient:
+    'https://lh3.googleusercontent.com/aida/ALJJyrCAskF5x3tYshS6DsgElnuagve8yPWlZ-VDZa5pz_Hawe-puv4NLi-V2170S5KgUpi6SH-KzQMboIUFvSZxJ1iL-dlKK5ud42MtficXAqeM8DMsJ-04HaVKc1Jl27_73uDsqw6slFf6VWFeMsb4F_-oElws4WFyC71IWTCHeLZ5FuBTGEhIXDeXpeZwjZccf4Z7nptfXEw4i2bFOaZYBiS9jLXkMNmRbnkJ1nSjCqUY_mmHEWPMgcpN4lF9Kxs',
+  crimsonSoul:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBrUDLB-O_72UGhlGPlYRD89J-qVKVhRcTVOWw6TJ52-Wp9RbZMj89gakQ_MQyYuoxnpiL8O6Y-J0WOkOUoeKD20UBkzJofj74XnkZdZQH5v3kRTSG01ldnB9iGAa12chlP8aDygl02NxwoabJuj7L_nPP65HK-wGCDpLJAjqEBrY9_DLr-XnTc2HVYRjsbLjomcBFrIBR4iF1IriKTwUMrkvLancl-6mm9iTRBRyoNmOx8kpcmEY7fQMYiWw',
+};
+
+export const PLAYLISTS: Playlist[] = [
+  {
+    id: 'late-night',
+    title: 'Late Night Coding',
+    description: 'Ambient electronics and steady downtempo synth textures',
+    trackCount: 34,
+    durationLabel: '2 hr 14 min',
+    shortMeta: '34 TRACKS · 2H 14M',
+    cover: ARTWORK.lateNight,
+    isRecent: true,
+    isCreatedByUser: true,
+    tracks: [
+      {
+        id: 'midnight-resonance',
+        title: 'Midnight Resonance',
+        artist: 'Kieran Vance',
+        album: 'Nocturne in Crimson',
+        durationSec: 238,
+        art: ARTWORK.albumCoverMain,
+        playlistId: 'late-night',
+        mood: 'ambient',
+        bpm: 76,
+        baseFreq: 146.83,
+      },
+      {
+        id: 'velvet-static',
+        title: 'Velvet Static',
+        artist: 'Sora Takahashi',
+        album: 'Late Night Coding',
+        durationSec: 214,
+        art: ARTWORK.lateNight,
+        playlistId: 'late-night',
+        mood: 'ambient',
+        bpm: 82,
+        baseFreq: 164.81,
+      },
+      {
+        id: 'subsurface-pulse',
+        title: 'Subsurface Pulse',
+        artist: 'Elena Kovač',
+        album: 'Deep Signal',
+        durationSec: 259,
+        art: ARTWORK.lateNight,
+        playlistId: 'late-night',
+        mood: 'ambient',
+        bpm: 72,
+        baseFreq: 130.81,
+      },
+      {
+        id: 'terminal-rain',
+        title: 'Terminal Rain',
+        artist: 'Nils Halvorsen',
+        album: 'Quiet Syntax',
+        durationSec: 245,
+        art: ARTWORK.lateNight,
+        playlistId: 'late-night',
+        mood: 'ambient',
+        bpm: 74,
+        baseFreq: 174.61,
+      },
+    ],
+  },
+  {
+    id: 'analog',
+    title: 'Analog & Vinyl',
+    description: 'Warm tape-saturated jazz & soul cuts',
+    trackCount: 28,
+    durationLabel: '1 hr 46 min',
+    shortMeta: '28 TRACKS · 1H 46M',
+    cover: ARTWORK.vinylWarmth,
+    isRecent: true,
+    isCreatedByUser: false,
+    tracks: [
+      {
+        id: 'warm-needle-drift',
+        title: 'Warm Needle Drift',
+        artist: 'Julian Mercer Trio',
+        album: 'Pressing No. 4',
+        durationSec: 226,
+        art: ARTWORK.vinylWarmth,
+        playlistId: 'analog',
+        mood: 'vinyl',
+        bpm: 84,
+        baseFreq: 196.0,
+      },
+      {
+        id: 'amber-reel',
+        title: 'Amber Reel',
+        artist: 'Clara Fontaine',
+        album: '78 RPM Nocturnes',
+        durationSec: 198,
+        art: ARTWORK.vinylWarmth,
+        playlistId: 'analog',
+        mood: 'vinyl',
+        bpm: 88,
+        baseFreq: 220.0,
+      },
+      {
+        id: 'dust-on-ivory',
+        title: 'Dust on Ivory',
+        artist: 'Miles Ashford',
+        album: 'Side B Sessions',
+        durationSec: 244,
+        art: ARTWORK.vinylWarmth,
+        playlistId: 'analog',
+        mood: 'vinyl',
+        bpm: 78,
+        baseFreq: 174.61,
+      },
+    ],
+  },
+  {
+    id: 'obsidian',
+    title: 'Obsidian Basslines',
+    description: 'Deep minimal techno and sub-bass grooves',
+    trackCount: 42,
+    durationLabel: '2 hr 52 min',
+    shortMeta: '42 TRACKS · 2H 52M',
+    cover: ARTWORK.obsidianBass,
+    isRecent: true,
+    isCreatedByUser: true,
+    tracks: [
+      {
+        id: 'subharmonic-zero',
+        title: 'Subharmonic Zero',
+        artist: 'Klara Lind',
+        album: 'Monolith Series',
+        durationSec: 284,
+        art: ARTWORK.obsidianBass,
+        playlistId: 'obsidian',
+        mood: 'bass',
+        bpm: 118,
+        baseFreq: 110.0,
+      },
+      {
+        id: 'night-transit-04',
+        title: 'Night Transit 04',
+        artist: 'Vektor & Holm',
+        album: 'Concrete Echo',
+        durationSec: 252,
+        art: ARTWORK.obsidianBass,
+        playlistId: 'obsidian',
+        mood: 'bass',
+        bpm: 122,
+        baseFreq: 98.0,
+      },
+      {
+        id: 'iron-resonance',
+        title: 'Iron Resonance',
+        artist: 'Matteo Bellini',
+        album: 'Low Frequency Study',
+        durationSec: 271,
+        art: ARTWORK.obsidianBass,
+        playlistId: 'obsidian',
+        mood: 'bass',
+        bpm: 120,
+        baseFreq: 116.54,
+      },
+    ],
+  },
+  {
+    id: 'nordic',
+    title: 'Nordic Ambient',
+    description: 'Atmospheric piano and slow-moving strings',
+    trackCount: 19,
+    durationLabel: '1 hr 18 min',
+    shortMeta: '19 TRACKS · 1H 18M',
+    cover: ARTWORK.nordicAmbient,
+    isRecent: false,
+    isCreatedByUser: false,
+    tracks: [
+      {
+        id: 'glass-horizon',
+        title: 'Glass Horizon',
+        artist: 'Maren Lindqvist',
+        album: 'Nordic Ambient',
+        durationSec: 264,
+        art: ARTWORK.nordicAmbient,
+        playlistId: 'nordic',
+        mood: 'nordic',
+        bpm: 64,
+        baseFreq: 261.63,
+      },
+      {
+        id: 'fjord-echoes',
+        title: 'Fjord Echoes',
+        artist: 'Soren Bergstrom',
+        album: 'Silent Archipelago',
+        durationSec: 232,
+        art: ARTWORK.nordicAmbient,
+        playlistId: 'nordic',
+        mood: 'nordic',
+        bpm: 60,
+        baseFreq: 246.94,
+      },
+      {
+        id: 'still-birch',
+        title: 'Still Birch',
+        artist: 'Freja Nystrom',
+        album: 'Winter Etudes',
+        durationSec: 249,
+        art: ARTWORK.nordicAmbient,
+        playlistId: 'nordic',
+        mood: 'nordic',
+        bpm: 66,
+        baseFreq: 220.0,
+      },
+    ],
+  },
+  {
+    id: 'crimson',
+    title: 'Crimson Soul',
+    description: 'Late-evening R&B vocals and Rhodes chords',
+    trackCount: 51,
+    durationLabel: '3 hr 12 min',
+    shortMeta: '51 TRACKS · 3H 12M',
+    cover: ARTWORK.crimsonSoul,
+    isRecent: false,
+    isCreatedByUser: true,
+    tracks: [
+      {
+        id: 'velvet-nocturne',
+        title: 'Velvet Nocturne',
+        artist: 'Noemi Laurent',
+        album: 'Crimson Soul',
+        durationSec: 221,
+        art: ARTWORK.crimsonSoul,
+        playlistId: 'crimson',
+        mood: 'soul',
+        bpm: 78,
+        baseFreq: 185.0,
+      },
+      {
+        id: 'crimson-rhodes',
+        title: 'Crimson Rhodes',
+        artist: 'Devon & Sol',
+        album: 'After Hours Vol. 2',
+        durationSec: 236,
+        art: ARTWORK.crimsonSoul,
+        playlistId: 'crimson',
+        mood: 'soul',
+        bpm: 84,
+        baseFreq: 196.0,
+      },
+      {
+        id: 'midnight-letter',
+        title: 'Midnight Letter',
+        artist: 'Amina Cole',
+        album: 'Warm Burgundy',
+        durationSec: 208,
+        art: ARTWORK.crimsonSoul,
+        playlistId: 'crimson',
+        mood: 'soul',
+        bpm: 76,
+        baseFreq: 164.81,
+      },
+    ],
+  },
+];
+
+export const ALL_TRACKS: Track[] = PLAYLISTS.flatMap((playlist) => playlist.tracks);
+
+export const INITIAL_LIKED_IDS: string[] = [
+  'midnight-resonance',
+  'velvet-static',
+  'glass-horizon',
+  'warm-needle-drift',
+  'velvet-nocturne',
+];
+
+export const PLAYBACK_DEVICES: PlaybackDevice[] = [
+  { id: 'desktop', label: 'Desktop PC (Active)', type: 'computer' },
+  { id: 'smartphone', label: 'Smartphone', type: 'smartphone' },
+  { id: 'living-room', label: 'Living Room Speaker', type: 'speaker' },
+];
+
+export const TOTAL_TRACKS_COUNT = PLAYLISTS.reduce((sum, p) => sum + p.trackCount, 0);
+
+export function formatDuration(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}

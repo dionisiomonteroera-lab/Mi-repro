@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect with Spotify — Vespera Audio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ab3e27c7250f7c3f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0E1015',
+        'surface-container-low': '#12151C',
+        'surface-container': '#161922',
+        'surface-container-high': '#1E222E',
+        'surface-container-highest': '#262B38',
+        'on-surface': '#EFF0FD',
+        'on-surface-variant': '#A9ABB7',
+        'outline': '#8E909C',
+        'outline-variant': '#262B38',
+        'primary': '#9E2A36',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#721C24',
+        'on-primary-deep': '#FFFFFF',
+        'primary-hover': '#AA333E',
+        'primary-container': '#40000A',
+        'on-primary-container': '#FFDAD9',
+        'oxford-blue': '#1B2A4A',
+        'on-oxford-blue': '#EDF0FF',
+        'secondary': '#8290B6',
+        'on-secondary': '#0A1A3A',
+        'secondary-container': '#213050',
+        'on-secondary-container': '#D9E2FF',
+        'success': '#529E89',
+        'on-success': '#002019',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'sidebar-width': '260px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen flex bg-surface relative">
+
+    <!-- Left Sidebar (260px) — Unauthenticated State -->
+    <aside class="w-sidebar-width shrink-0 bg-surface-container border-r border-outline-variant flex flex-col justify-between">
+      <div class="flex flex-col gap-xl p-lg">
+        <div class="flex items-center gap-md pb-lg border-b border-outline-variant">
+          <div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg text-outline" aria-hidden="true">person</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Guest Listener</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Not Connected</span>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-xs">
+          <span class="flex items-center gap-md px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">graphic_eq</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Now Playing</span>
+          </span>
+          <span class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">library_music</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Playlists</span>
+          </span>
+          <span class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">favorite</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Liked Songs</span>
+          </span>
+          <span class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+          </span>
+        </nav>
+      </div>
+
+      <div class="px-lg py-md border-t border-outline-variant">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Web API v1</span>
+      </div>
+    </aside>
+
+    <!-- Main Central Stage with Onboarding Card Overlay -->
+    <main class="flex-1 flex items-center justify-center p-2xl bg-surface">
+      <!-- Centered "Connect with Spotify" Onboarding Modal Card -->
+      <section aria-labelledby="onboarding-title" aria-describedby="onboarding-desc" class="rounded-md bg-surface-container border border-outline-variant p-2xl max-w-md w-full flex flex-col gap-xl" style="box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.85);">
+        <div class="flex items-center gap-md">
+          <div class="w-12 h-12 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">podcasts</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-secondary">Spotify Web API</span>
+            <h1 id="onboarding-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Connect with Spotify</h1>
+          </div>
+        </div>
+
+        <p id="onboarding-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Sign in with your Spotify account to stream playback metadata, switch active listening devices, and manage your queue.
+        </p>
+
+        <div class="flex flex-col gap-md py-lg border-y border-outline-variant">
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Sync active playback &amp; high-res album artwork</span>
+          </div>
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Switch between Desktop PC, Phone &amp; Speakers</span>
+          </div>
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Load your personal playlists and liked tracks</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:bg-primary-hover active:scale-95 transition-colors transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Connect with Spotify</span>
+          </button>
+
+          <button type="button" class="w-full inline-flex items-center justify-center px-xl py-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Continue in Demo Mode</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+
+
+</body></html>
